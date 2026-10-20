@@ -1,0 +1,70 @@
+﻿@model CheckoutShippingMethodModel
+<div class="checkout-data">
+
+    <div class="section shipping-method">
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.OpCheckoutShippingMethodTop })
+        @if (Model.Warnings.Count == 0)
+        {
+            @if (Model.ShippingMethods.Count == 0)
+            {
+                <div class="message-error">
+                    <ul>
+                        <li>@T("Checkout.ShippingMethod.NoShippingMethodAvailable")</li>
+                    </ul>
+                </div>
+            }
+            else
+            {
+                <ul class="method-list">
+                    @for (var i = 0; i < Model.ShippingMethods.Count; i++)
+                    {
+                        var shippingMethod = Model.ShippingMethods[i];
+                        <li>
+                            <div class="method-name">
+                                <input id="shippingoption_@(i)" type="radio" name="shippingoption" value="@(shippingMethod.Name)___@(shippingMethod.ShippingRateComputationMethodSystemName)"
+                           checked="@shippingMethod.Selected" data-shippingmethod-name="@(shippingMethod.Name)"
+                           data-shippingmethod-system-name="@(shippingMethod.ShippingRateComputationMethodSystemName)" />
+                                <span class="method-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="1" y="6" width="14" height="11"></rect>
+                                        <path d="M15 10h4l3 3v4h-7z"></path>
+                                        <circle cx="6" cy="19" r="2"></circle>
+                                        <circle cx="17.5" cy="19" r="2"></circle>
+                                    </svg>
+                                </span>
+                                <label for="shippingoption_@(i)" class="method-details">
+                                    <span class="method-title">@shippingMethod.Name</span>
+                                    @if (!string.IsNullOrEmpty(shippingMethod.Description))
+                                    {
+                                        <span class="method-description">@Html.Raw(shippingMethod.Description)</span>
+                                    }
+                                </label>
+                                <span class="method-fee">@shippingMethod.Fee</span>
+                            </div>
+
+                        </li>
+                    }
+                </ul>
+                if (Model.NotifyCustomerAboutShippingFromMultipleLocations)
+                {
+                    <div class="multiple-locations">
+                        @T("Checkout.ShippingMethod.ShippingFromMultipleLocations")
+                    </div>
+                }
+            }
+
+        }
+        else
+        {
+            <div class="message-error">
+                <ul>
+                    @foreach (var warning in Model.Warnings)
+                    {
+                        <li>@warning</li>
+                    }
+                </ul>
+            </div>
+        }
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.OpCheckoutShippingMethodBottom })
+    </div>
+</div>

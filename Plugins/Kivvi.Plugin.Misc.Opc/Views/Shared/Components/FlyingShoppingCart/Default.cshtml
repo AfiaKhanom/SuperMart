@@ -1,0 +1,98 @@
+@model MiniShoppingCartModel
+
+@using Nop.Core.Domain.Catalog
+
+@* Flying Shopping Cart - Pacific Theme *@
+<div class="flying-cart-widget" id="flying-cart-widget">
+    <div class="flying-cart-container">
+        <div class="flying-cart-icon" id="flying-cart-toggle">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="9" cy="21" r="1"></circle>
+                <circle cx="20" cy="21" r="1"></circle>
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+            </svg>
+            <span class="flying-cart-badge" id="flying-cart-badge">@Model.TotalProducts</span>
+        </div>
+        
+        <div class="flying-cart-dropdown" id="flying-cart-dropdown">
+            <div class="flying-cart-header">
+                <h4>@T("ShoppingCart.Mini")</h4>
+                <button class="flying-cart-close" id="flying-cart-close">&times;</button>
+            </div>
+            
+            <div class="flying-cart-content">
+                @if (Model.TotalProducts == 0)
+                {
+                    <div class="flying-cart-empty">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="9" cy="21" r="1"></circle>
+                            <circle cx="20" cy="21" r="1"></circle>
+                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                        </svg>
+                        <p>@T("ShoppingCart.Mini.NoItems")</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="flying-cart-items">
+                        @foreach (var item in Model.Items)
+                        {
+                            <div class="flying-cart-item">
+                                @if (Model.ShowProductImages && item.Picture != null)
+                                {
+                                    <div class="flying-cart-item-image">
+                                        <a href="@(Url.RouteUrl<Product>(new { SeName = item.ProductSeName }))">
+                                            <img src="@item.Picture.ImageUrl" alt="@item.Picture.AlternateText" title="@item.Picture.Title" />
+                                        </a>
+                                    </div>
+                                }
+                                <div class="flying-cart-item-details">
+                                    <div class="flying-cart-item-name">
+                                        <a href="@(Url.RouteUrl<Product>(new { SeName = item.ProductSeName }))">@item.ProductName</a>
+                                    </div>
+                                    @if (!string.IsNullOrEmpty(item.AttributeInfo))
+                                    {
+                                        <div class="flying-cart-item-attributes">
+                                            @Html.Raw(item.AttributeInfo)
+                                        </div>
+                                    }
+                                    <div class="flying-cart-item-info">
+                                        <span class="flying-cart-item-qty">@item.Quantity x</span>
+                                        <span class="flying-cart-item-price">@item.UnitPrice</span>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                    
+                    <div class="flying-cart-footer">
+                        <div class="flying-cart-total">
+                            <span class="flying-cart-total-label">@T("ShoppingCart.Totals.SubTotal"):</span>
+                            <span class="flying-cart-total-value">@Model.SubTotal</span>
+                        </div>
+                        
+                        <div class="flying-cart-buttons">
+                            @if (Model.DisplayCheckoutButton)
+                            {
+                                //always go straight to the Opc checkout page, skip the login-or-guest interstitial
+                                var checkoutUrl = Url.RouteUrl("Opc");
+                                <a href="@checkoutUrl" class="flying-cart-checkout-btn">
+                                    <span>@T("Checkout.Button")</span>
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="9 18 15 12 9 6"></polyline>
+                                    </svg>
+                                </a>
+                            }
+                            @if (Model.DisplayShoppingCartButton)
+                            {
+                                <a href="@(Url.RouteUrl("ShoppingCart"))" class="flying-cart-view-cart-btn">
+                                    @T("ShoppingCart.Mini.ViewCart")
+                                </a>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

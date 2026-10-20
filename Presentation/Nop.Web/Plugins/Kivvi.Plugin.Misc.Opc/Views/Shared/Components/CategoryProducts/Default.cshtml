@@ -1,0 +1,36 @@
+@model IList<ProductOverviewModel>
+@if (Model.Count > 0)
+{
+    var carouselId = "category-products-carousel-" + Guid.NewGuid().ToString("N");
+    <div class="category-products-grid product-grid kivvi-carousel-block">
+        <div class="title">
+            <strong>More from this category</strong>
+        </div>
+        <div class="kivvi-carousel-wrapper">
+            <button type="button" class="kivvi-carousel-nav prev" data-target="@carouselId" aria-label="@T("Media.MagnificPopup.Previous")">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <div class="item-grid kivvi-carousel" id="@carouselId">
+                @foreach (var item in Model)
+                {
+                    <div class="item-box">@await Html.PartialAsync("_ProductBox", item)</div>
+                }
+            </div>
+            <button type="button" class="kivvi-carousel-nav next" data-target="@carouselId" aria-label="@T("Media.MagnificPopup.Next")">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+            </button>
+        </div>
+    </div>
+    <script asp-location="Footer">
+        $(function () {
+            $(document).off('click.kivviCarousel', '.kivvi-carousel-nav').on('click.kivviCarousel', '.kivvi-carousel-nav', function () {
+                var $track = $('#' + $(this).data('target'));
+                if (!$track.length) { return; }
+                var $firstItem = $track.children('.item-box').first();
+                var amount = $firstItem.length ? $firstItem.outerWidth(true) : ($track.width() * 0.5);
+                var direction = $(this).hasClass('next') ? 1 : -1;
+                $track.stop().animate({ scrollLeft: $track.scrollLeft() + amount * direction }, 300);
+            });
+        });
+    </script>
+}

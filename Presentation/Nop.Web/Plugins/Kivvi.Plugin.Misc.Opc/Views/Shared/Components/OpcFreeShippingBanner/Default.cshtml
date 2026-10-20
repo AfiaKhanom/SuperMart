@@ -1,0 +1,40 @@
+@model FreeShippingBannerModel
+
+@if (!Model.Display)
+{
+    return;
+}
+
+@*styles live here, not in a stylesheet: the header renders after the <head> css parts are
+    generated, so AppendCssFileParts from this component would come too late*@
+<style>
+    .free-shipping-banner {
+        width: 100%;
+        background: var(--pacific-gold, #174C4B);
+        color: #ffffff;
+        text-align: center;
+        padding: 8px 16px;
+    }
+
+    .free-shipping-banner .fsb-text {
+        display: inline-block;
+        font-size: 18px;
+        font-weight: 600;
+        line-height: 1.4;
+        letter-spacing: .2px;
+    }
+
+    @@media (max-width: 768px) {
+        .free-shipping-banner {
+            padding: 7px 12px;
+        }
+
+        .free-shipping-banner .fsb-text {
+            font-size: 16px;
+        }
+    }
+</style>
+
+<div class="free-shipping-banner">
+    <span class="fsb-text">@T("Kivvi.Opc.FreeShippingBanner.Text", Model.FormattedThreshold)</span>
+</div>

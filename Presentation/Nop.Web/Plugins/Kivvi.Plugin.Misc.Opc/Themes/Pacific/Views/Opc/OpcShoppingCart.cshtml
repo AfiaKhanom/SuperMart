@@ -1,0 +1,155 @@
+@model ShoppingCartModel
+@using System.Linq
+@using Nop.Core
+@using Nop.Core.Domain.Orders
+@using Nop.Core.Domain.Tax
+@inject IWebHelper webHelper
+@inject IWorkContext workContext
+@inject OrderSettings orderSettings
+@inject OpcSettings opcSettings
+
+<div></div>
+@if (Model.Items.Count > 0)
+{
+    <div class="order-summary-content">
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.OrderSummaryContentBefore })
+        @{
+            var hasItemWarnings = Model.Items.Any(i => i.Warnings != null && i.Warnings.Count > 0);
+        }
+        @if (Model.Warnings.Count > 0 || hasItemWarnings)
+        {
+            <div class="message-error" id="shopping-cart-warnings" style="display:none;">
+                <ul>
+                    @foreach (var warning in Model.Warnings)
+                    {
+                        <li>@warning</li>
+                    }
+                    @foreach (var item in Model.Items)
+                    {
+                        @foreach (var warning in item.Warnings)
+                        {
+                            <li>@item.ProductName: @warning</li>
+                        }
+                    }
+                </ul>
+            </div>
+            <script>
+                $(document).ready(function () {
+                    var warnings = [];
+                    $('#shopping-cart-warnings li').each(function () {
+                        warnings.push($(this).text());
+                    });
+                    if (warnings.length > 0 && typeof displayBarNotification === 'function') {
+                        displayBarNotification(warnings, 'warning', 0);
+                    }
+                });
+            </script>
+        }
+        <div class="shopping-cart-items-wrapper">
+            <div id="shopping-cart-items">
+                @await Html.PartialAsync("ShoppingCartItems", Model)
+            </div>
+        </div>
+
+    </div>
+
+    <div class="order-summary-content2" style="margin-top: 5px;">
+
+        <div class="step-title"><h2 class="title">@T("checkout.confirmorder")</h2></div>
+        @*The cart-options column - checkout attributes, the gift card box and the
+            OrderSummaryContentDeals widget zone - is removed. It rendered as an empty full-width
+            block above the totals, and nothing on this store fills it. Restore this column if
+            checkout attributes or gift card codes are ever switched on; the JS that refreshes it
+            (public.opc.js) simply no-ops against the missing elements in the meantime.*@
+        <div class="cart-footer row">
+            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.OrderSummaryCartFooter })
+
+            <div class="checkout-totals col-12 col-lg-12 mb-5">
+
+                <div class="totals">
+                    <div class="opc-order-total-wrapper">
+                        <div class="order-total-custom" id="order-total-custom">
+                            @await Component.InvokeAsync(typeof(OpcOrderTotalsViewComponent), new { isEditable = false })
+                        </div>
+                    </div>
+
+
+                    @if (Model.IsEditable)
+                    {
+                        if (!string.IsNullOrEmpty(Model.MinOrderSubtotalWarning))
+                        {
+                            <div class="min-amount-warning">
+                                @Model.MinOrderSubtotalWarning
+                            </div>
+                        }
+                    }
+                    @if (Model.IsEditable && Model.ButtonPaymentMethodViewComponents.Count > 0)
+                    {
+                        <div class="addon-buttons">
+
+                            @foreach (var pm in Model.ButtonPaymentMethodViewComponents)
+                            {
+                                @await Component.InvokeAsync(pm)
+                            }
+                        </div>
+                    }
+
+                    @*Confirm Order step ends*@
+                    <button type="submit" id="confirm-order-button" class="button-1" onclick="ConfirmOrder.save()">@T("Checkout.ConfirmButton")</button>
+                </div>
+            </div>
+        </div>
+        @*</form>*@
+
+        <div class="trust-badges">
+            <div class="trust-badge">
+                <span class="trust-badge-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 10a9 9 0 1 1 2.6 6.3"></path>
+                        <polyline points="3 4 3 10 9 10"></polyline>
+                    </svg>
+                </span>
+                <div class="trust-badge-text">
+                    <strong>Easy Returns</strong>
+                    <span>Within 7 days</span>
+                </div>
+            </div>
+            <div class="trust-badge">
+                <span class="trust-badge-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                </span>
+                <div class="trust-badge-text">
+                    <strong>Cash on Delivery</strong>
+                    <span>Pay when you receive</span>
+                </div>
+            </div>
+            <div class="trust-badge">
+                <span class="trust-badge-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2l8 4v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6l8-4z"></path>
+                        <polyline points="9 12 11 14 15 10"></polyline>
+                    </svg>
+                </span>
+                <div class="trust-badge-text">
+                    <strong>100% Premium</strong>
+                    <span>Quality Guaranteed</span>
+                </div>
+            </div>
+        </div>
+
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.OrderSummaryContentAfter })
+    </div>
+}
+else
+{
+    <div class="order-summary-content">
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.OrderSummaryContentBefore })
+        <div class="no-data">
+            @T("ShoppingCart.CartIsEmpty")
+        </div>
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.OrderSummaryContentAfter })
+    </div>
+}

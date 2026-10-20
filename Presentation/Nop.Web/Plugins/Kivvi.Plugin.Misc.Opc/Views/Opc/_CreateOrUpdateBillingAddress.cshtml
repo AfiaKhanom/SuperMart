@@ -1,0 +1,147 @@
+@model AddressModel
+
+<input asp-for="Id" type="hidden" />
+<div class="edit-address">
+    <div class="inputs address-input">
+        <label for="BillingNewAddress_FullName">@T("Kivvi.Opc.Address.Fields.FullName"):</label>
+        <input type="text" id="BillingNewAddress_FullName" class="js-fullname" placeholder="@T("Kivvi.Opc.Address.Fields.FullName")" />
+        <nop-required />
+        <input asp-for="FirstName" type="hidden" class="js-firstname" />
+        <input asp-for="LastName" type="hidden" class="js-lastname" />
+        <span asp-validation-for="FirstName"></span>
+        <span asp-validation-for="LastName"></span>
+    </div>
+    @if (Model.PhoneEnabled)
+    {
+        <div class="inputs address-input">
+            <label asp-for="PhoneNumber" asp-postfix=":"></label>
+            <input asp-for="PhoneNumber" placeholder="@T("Address.Fields.PhoneNumber")" />
+            @if (Model.PhoneRequired)
+            {
+                <nop-required />
+            }
+            <span asp-validation-for="PhoneNumber"></span>
+        </div>
+    }
+    @if (Model.CityEnabled)
+    {
+        <div class="inputs address-input">
+            <label asp-for="City" asp-postfix=":"></label>
+            <input asp-for="City" placeholder="@T("Address.Fields.City")" />
+            @if (Model.CityRequired)
+            {
+                <nop-required />
+            }
+            <span asp-validation-for="City"></span>
+        </div>
+    }
+    @if (Model.CountryEnabled && Model.StateProvinceEnabled)
+    {
+        <div class="inputs address-input">
+            <label asp-for="StateProvinceId" asp-postfix=":"></label>
+            <select asp-for="StateProvinceId" asp-items="Model.AvailableStates"
+                    data-trigger="state-select">
+            </select>
+            <span asp-validation-for="StateProvinceId"></span>
+        </div>
+    }
+    @if (Model.StreetAddressEnabled)
+    {
+        <div class="inputs address-input">
+            <label asp-for="Address1" asp-postfix=":"></label>
+            <input asp-for="Address1" placeholder="@T("Address.Fields.Address1")" />
+            @if (Model.StreetAddressRequired)
+            {
+                <nop-required />
+            }
+            <span asp-validation-for="Address1"></span>
+        </div>
+    }
+    <div class="inputs address-input">
+        <label asp-for="Email" asp-postfix=":"></label>
+        <input asp-for="Email" placeholder="@T("Address.Fields.Email")" />
+        <nop-required />
+        <span asp-validation-for="Email"></span>
+    </div>
+    @if (Model.CompanyEnabled)
+    {
+        <div class="inputs address-input">
+            <label asp-for="Company" asp-postfix=":"></label>
+            <input asp-for="Company" placeholder="@T("Address.Fields.Company")" />
+            @if (Model.CompanyRequired)
+            {
+                <nop-required />
+            }
+            <span asp-validation-for="Company"></span>
+        </div>
+    }
+   @if (Model.CountryEnabled)
+    {
+        <div class="inputs address-input">
+            <label asp-for="CountryId" asp-postfix=":"></label>
+            <select asp-for="CountryId" asp-items="Model.AvailableCountries"
+                    data-trigger="opc-country-select"
+                    data-url="@(Url.RouteUrl("GetStatesByCountryId"))"
+                    data-stateprovince="#@Html.IdFor(model => model.StateProvinceId)"
+                    ></select>
+            <nop-required />
+            <span asp-validation-for="CountryId"></span>
+        </div>
+    }
+
+    @if (Model.CountyEnabled)
+    {
+        <div class="inputs address-input">
+            <label asp-for="County" asp-postfix=":"></label>
+            <input asp-for="County" placeholder="@T("Address.Fields.Country")" />
+            @if (Model.CountyRequired)
+            {
+                <nop-required />
+            }
+            <span asp-validation-for="County"></span>
+        </div>
+    }
+    @if (Model.ZipPostalCodeEnabled)
+    {
+        <div class="inputs address-input">
+            <label asp-for="ZipPostalCode" asp-postfix=":"></label>
+            <input asp-for="ZipPostalCode" placeholder="@T("Address.Fields.ZipPostalCode")" />
+            @if (Model.ZipPostalCodeRequired)
+            {
+                <nop-required />
+            }
+            <span asp-validation-for="ZipPostalCode"></span>
+        </div>
+    }
+    @if (Model.FaxEnabled)
+    {
+        <div class="inputs address-input">
+            <label asp-for="FaxNumber" asp-postfix=":"></label>
+            <input asp-for="FaxNumber" placeholder="@T("Address.Fields.FaxNumber")" />
+            @if (Model.FaxRequired)
+            {
+                <nop-required />
+            }
+            <span asp-validation-for="FaxNumber"></span>
+        </div>
+    }
+    @if (Model.StreetAddress2Enabled)
+    {
+        <div class="inputs address-input">
+            <label asp-for="Address2" asp-postfix=":"></label>
+            <input asp-for="Address2" placeholder="@T("Address.Fields.Address2")" />
+            @if (Model.StreetAddress2Required)
+            {
+                <nop-required />
+            }
+            <span asp-validation-for="Address2"></span>
+        </div>
+    }
+
+    @if (Model.CustomAddressAttributes.Count > 0)
+    {
+        @await Html.PartialAsync("_CustomAddressAttributes", Model.CustomAddressAttributes, new ViewDataDictionary(this.ViewData) { { "addressType", "BillingNewAddress" } })
+    }
+</div>
+
+

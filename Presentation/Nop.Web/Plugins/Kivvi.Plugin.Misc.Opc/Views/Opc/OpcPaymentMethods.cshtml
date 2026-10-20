@@ -1,0 +1,28 @@
+﻿@model CheckoutPaymentMethodModel
+
+<div id="checkout-step-payment-method" class="step a-item">
+    <div class="step-title">
+        <span class="number">4</span>
+        <div class="step-title-text">
+            <h2 class="title">@T("Checkout.PaymentMethod")</h2> 
+        </div>
+    </div>
+
+    <form action="" id="opc-payment-method-form" method="post">
+
+         @await Html.PartialAsync("_PaymentMethods", Model)
+
+    </form>
+
+</div>
+
+
+<script asp-location="Footer">
+
+    $("input[type=radio][name=paymentmethod]").on("change", function () {
+        var paymentMethodSystemName = $(this).val();
+
+        PaymentMethod.updatePaymentMethod(paymentMethodSystemName);
+    });
+</script>
+

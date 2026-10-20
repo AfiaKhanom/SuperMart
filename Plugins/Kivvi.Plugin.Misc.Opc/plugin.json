@@ -1,0 +1,11 @@
+﻿{
+  "Group": "Kivvi",
+  "FriendlyName": "Kivvi One Page Checkout",
+  "SystemName": "Kivvi.Plugin.Misc.Opc",
+  "Version": "4.70.1.16",
+  "SupportedVersions": [ "4.70" ],
+  "Author": "Nop-Station Team",
+  "DisplayOrder": 2,
+  "FileName": "Kivvi.Plugin.Misc.Opc.dll",
+  "Description": "This plugin allows to checkout in one page."
+}

@@ -1,0 +1,46 @@
+@{
+    Layout = "_Root.Head";
+    
+    // Add Flying Cart CSS for Pacific Theme
+    NopHtml.AppendCssFileParts("~/Plugins/Kivvi.Plugin.Misc.Opc/Themes/Pacific/Content/css/style.css");
+    
+    // Add Flying Cart JS for Pacific Theme
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, "~/Plugins/Kivvi.Plugin.Misc.Opc/Themes/Pacific/Content/js/custom.js");
+}
+
+@await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.BodyStartHtmlTagAfter })
+@{ await Html.RenderPartialAsync("_Notifications"); }
+@{ await Html.RenderPartialAsync("_JavaScriptDisabledWarning"); }
+
+<div class="master-wrapper-page">
+    @{ await Html.RenderPartialAsync("_Header"); }
+    <script asp-location="Footer">
+        var localized_data = {
+            AjaxCartFailure: "@T("AjaxCart.Failure")"
+        };
+        AjaxCart.init(false, '.header-links .cart-qty', '.header-links .wishlist-qty', '.flyout-cart-wrapper', localized_data);
+    </script>
+    <div class="overlayOffCanvas"></div>
+    
+    @* Flying Shopping Cart - Pacific Theme *@
+    @await Component.InvokeAsync(typeof(Kivvi.Plugin.Misc.Opc.Components.FlyingShoppingCartViewComponent))
+    <script asp-location="Footer">
+        var opcFlyOutCartUrl = '@Url.RouteUrl("OpcGetFlyingCart")';
+    </script>
+    
+    <div class="master-wrapper-content" id="main" role="main">
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ContentBefore })
+        @await Component.InvokeAsync("Widget", new { widgetZone = "pacific_color_squares" })
+        @if (IsSectionDefined("Breadcrumb"))
+        {
+            @RenderSection("Breadcrumb") 
+        }
+        <div class="master-column-wrapper">
+            @RenderBody()
+        </div>
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ContentAfter })
+    </div>
+    @await Component.InvokeAsync(typeof(FooterViewComponent))
+</div>
+@await Component.InvokeAsync(typeof(EuCookieLawViewComponent))
+@await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.BodyEndHtmlTagBefore })
