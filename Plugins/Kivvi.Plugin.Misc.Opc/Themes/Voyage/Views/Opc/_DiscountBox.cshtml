@@ -1,0 +1,103 @@
+@model ShoppingCartModel.DiscountBoxModel
+@*Voyage version of Views/Opc/_DiscountBox.cshtml: the body sits in .content, which
+    Voyage's mobile toggle (.deals .title / .deals .content) collapses. Same ids and handlers.*@
+
+<div class="coupon-box">
+    <div class="title">
+
+        <strong>@T("ShoppingCart.DiscountCouponCode")</strong>
+    </div>
+    <div class="content">
+        <div class="coupon-code">
+            <div class="row">
+                <input name="discountcouponcode" id="discountcouponcode" type="text" class="discount-coupon-code" placeholder="@T("ShoppingCart.DiscountCouponCode.Tooltip")" aria-label="@T("ShoppingCart.DiscountCouponCode.Label")" />
+                <input type="button" name="applydiscountcouponcode" id="applydiscountcouponcode"
+                       value="@T("ShoppingCart.DiscountCouponCode.Button")" class="button-2 apply-discount-coupon-code-button" disabled />
+            </div>
+        </div> 
+        @foreach (var message in Model.Messages)
+        {
+            <div class="@(Model.IsApplied ? "message-success" : "message-failure")">
+                @message
+            </div>
+        }
+        @foreach (var discount in Model.AppliedDiscountsWithCodes)
+        {
+            <div class="current-code">
+                <span class="applied-discount-code">@string.Format(T("ShoppingCart.DiscountCouponCode.CurrentCode").Text, discount.CouponCode)</span>
+                @*empty value (little hack for FormValueExistsAttribute)*@
+                <input type="button" name="removediscount-@discount.Id" value="" title="@T("Common.Remove")" class="remove-discount-button" />
+            </div>
+        }
+    </div>
+</div>
+<script>
+    // Function to toggle button state based on input value
+    function toggleApplyButton() {
+        var code = $('#discountcouponcode').val();
+        var applyButton = $('#applydiscountcouponcode');
+
+        if (code && code.trim().length > 0) {
+            applyButton.prop('disabled', false);
+        } else {
+            applyButton.prop('disabled', true);
+        }
+    }
+
+    // Initialize button state on page load
+    $(document).ready(function() {
+        toggleApplyButton();
+    });
+
+    // Update button state when input changes
+    $(document).on('input keyup paste', '#discountcouponcode', function() {
+        toggleApplyButton();
+    });
+
+    $("#applydiscountcouponcode").on("click", function () {
+        var code = $('#discountcouponcode').val();
+        var model =
+            { discountcouponcode: code };
+
+        DiscountCoupon.applyDiscount(model).then((data) => {
+            ConfirmOrder.loadOrderTotal().then((data) => {
+                if ($('#billing-address-select').val() !== "" && $('#billing-address-select').val() > 0) {
+                    var selectedBillingAddressCountry = $('#billing-address-select').attr('data-country')
+                    PaymentMethod.loadPaymentMethods(selectedBillingAddressCountry);
+                }
+                if ($('#BillingNewAddress_CountryId').val() >= 0 && $('#billing-address-select').val() === "") {
+                    PaymentMethod.loadPaymentMethods($('#BillingNewAddress_CountryId').val());
+                }
+            }).then((data) => {
+                ShoppingCart.GetShoppingCartItems().then((data) => {
+                    ConfirmOrder.loadOrderTotal();
+                });
+            });
+        }).catch((error) => {
+            alert(error.statusText);
+        });
+    });
+
+    $(".remove-discount-button").on("click", function () {
+        var code = $(this).attr('name').substring('removediscount-'.length);
+        var model =
+            { discountId: code };
+        DiscountCoupon.removeDiscount(model).then((data) => {
+            ConfirmOrder.loadOrderTotal().then((data) => {
+                if ($('#billing-address-select').val() !== "" && $('#billing-address-select').val() > 0) {
+                    var selectedBillingAddressCountry = $('#billing-address-select').attr('data-country')
+                    PaymentMethod.loadPaymentMethods(selectedBillingAddressCountry);
+                }
+                if ($('#BillingNewAddress_CountryId').val() >= 0 && $('#billing-address-select').val() === "") {
+                    PaymentMethod.loadPaymentMethods($('#BillingNewAddress_CountryId').val());
+                }
+            }).then((data) => {
+                ShoppingCart.GetShoppingCartItems().then((data) => {
+                    ConfirmOrder.loadOrderTotal();
+                });
+            });
+        }).catch((error) => {
+            alert(error.statusText);
+        });
+    });
+</script>

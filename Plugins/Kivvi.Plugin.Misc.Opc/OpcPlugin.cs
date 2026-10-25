@@ -8,6 +8,7 @@ using Nop.Core.Domain.Customers;
 using Nop.Services.Cms;
 using Nop.Services.Common;
 using Nop.Services.Configuration;
+using Nop.Services.Directory;
 using Nop.Services.Localization;
 using Nop.Services.Plugins;
 using Nop.Services.Security;
@@ -27,6 +28,7 @@ public class OpcPlugin : BasePlugin,  IAdminMenuPlugin, IMiscPlugin, IWidgetPlug
     private readonly ILocalizationService _localizationService;
     private readonly IPermissionService _permissionService;
     private readonly ISettingService _settingService;
+    private readonly IStateProvinceService _stateProvinceService;
 
     public bool HideInWidgetList => false;
 
@@ -39,7 +41,8 @@ public class OpcPlugin : BasePlugin,  IAdminMenuPlugin, IMiscPlugin, IWidgetPlug
         IWebHelper webHelper,
         ILocalizationService localizationService,
         IPermissionService permissionService,
-        ISettingService settingService)
+        ISettingService settingService,
+        IStateProvinceService stateProvinceService)
     {
         _catalogSettings = catalogSettings;
         _customerSettings = customerSettings;
@@ -47,6 +50,7 @@ public class OpcPlugin : BasePlugin,  IAdminMenuPlugin, IMiscPlugin, IWidgetPlug
         _localizationService = localizationService;
         _permissionService = permissionService;
         _settingService = settingService;
+        _stateProvinceService = stateProvinceService;
     }
 
     #endregion
@@ -78,14 +82,23 @@ public class OpcPlugin : BasePlugin,  IAdminMenuPlugin, IMiscPlugin, IWidgetPlug
             PreselectPreviousShippingAddress = true,
             PreselectPreviousBillingAddress = true,
             PreselectShipToSameAddress = true
-        }); 
+        });
+
+        //without the permission record nobody passes the ManageOpc check, admins included
+        await _permissionService.InstallPermissionsAsync(new OpcPermissionProvider());
+
+        //resources were only added by UpdateAsync, so a fresh install showed resource keys
+        await AddOrUpdateResourcesAsync();
+
         await base.InstallAsync();
     }
 
     public override async Task UninstallAsync()
     {
         await _settingService.DeleteSettingAsync<OpcSettings>();
-         
+
+        await _permissionService.UninstallPermissionsAsync(new OpcPermissionProvider());
+
         await base.UninstallAsync();
     }
 
@@ -149,6 +162,8 @@ public class OpcPlugin : BasePlugin,  IAdminMenuPlugin, IMiscPlugin, IWidgetPlug
             ["Admin.Kivvi.Opc.Configuration.Fields.PreselectShipToSameAddress.Hint"] = "Check to pre-select ship to same address.",
             ["Admin.Kivvi.Opc.Configuration.Fields.DefaultBillingAddressCountryId"] = "Default billing address country",
             ["Admin.Kivvi.Opc.Configuration.Fields.DefaultBillingAddressCountryId.Hint"] = "Select default billing address country.",
+            ["Admin.Kivvi.Opc.Configuration.Fields.DefaultStateProvinceId"] = "Default state / province",
+            ["Admin.Kivvi.Opc.Configuration.Fields.DefaultStateProvinceId.Hint"] = "State / province preselected on a new checkout address. The list shows the states of the default billing address country - select and save the country first.",
             ["Admin.Kivvi.Opc.Configuration.Fields.SaveBillingAddressOnChangeFields"] = "Save billing address on change fields",
             ["Admin.Kivvi.Opc.Configuration.Fields.SaveBillingAddressOnChangeFields.Hint"] = "Select the fields in which the billing address will be saved depending on the change.",
 
@@ -270,12 +285,27 @@ public class OpcPlugin : BasePlugin,  IAdminMenuPlugin, IMiscPlugin, IWidgetPlug
         return typeof(OpcFooterViewComponent);
     }
 
+    private async Task AddOrUpdateResourcesAsync()
+    {
+        foreach (var keyValuePair in PluginResouces())
+            await _localizationService.AddOrUpdateLocaleResourceAsync(keyValuePair.Key, keyValuePair.Value);
+    }
+
     public override async Task UpdateAsync(string currentVersion, string targetVersion)
     {
-        var keyValuePairs = PluginResouces();
-        foreach (var keyValuePair in keyValuePairs)
+        await AddOrUpdateResourcesAsync();
+
+        //stores installed before the permission was part of InstallAsync have no record;
+        //InstallPermissionsAsync skips permissions that already exist
+        await _permissionService.InstallPermissionsAsync(new OpcPermissionProvider());
+
+        //SuperMart's default checkout state; only seeded while unset, so an admin choice is kept
+        var opcSettings = await _settingService.LoadSettingAsync<OpcSettings>();
+        if (opcSettings.DefaultStateProvinceId == 0 &&
+            await _stateProvinceService.GetStateProvinceByIdAsync(OpcDefaults.InitialDefaultStateProvinceId) != null)
         {
-            await _localizationService.AddOrUpdateLocaleResourceAsync(keyValuePair.Key, keyValuePair.Value);
+            opcSettings.DefaultStateProvinceId = OpcDefaults.InitialDefaultStateProvinceId;
+            await _settingService.SaveSettingAsync(opcSettings, settings => settings.DefaultStateProvinceId);
         }
 
         //City and street address are no longer forced on here - the registration card reads

@@ -19,6 +19,26 @@ public class OpcDefaults
     /// </summary>
     public static int PopularProductTagsCount => 10;
 
+    /// <summary>
+    /// Domain of the placeholder email given to a checkout address when the customer has no email
+    /// (a guest) - the checkout does not ask for one. ".invalid" is reserved (RFC 2606) and can
+    /// never deliver, so order notifications to a guest go nowhere instead of to a stranger.
+    /// </summary>
+    public static string GuestAddressEmailDomain => "local.invalid";
+
+    /// <summary>
+    /// StateProvince id seeded into OpcSettings.DefaultStateProvinceId on plugin update, when the
+    /// setting is unset and the state exists. This is a database id of the SuperMart store, not a
+    /// code-level rule - change it in admin (Opc > Configuration > Billing address) per store.
+    /// </summary>
+    public static int InitialDefaultStateProvinceId => 70;
+
+    /// <summary>
+    /// System name of the store theme (Themes/Voyage/theme.json) the plugin's Voyage storefront
+    /// stylesheet is meant for
+    /// </summary>
+    public static string VoyageThemeName => "Voyage";
+
     #region Site-wide loading indicator
 
     /// <summary>

@@ -1,4 +1,5 @@
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Nop.Services.Events;
 using Nop.Web.Framework.Events;
@@ -8,9 +9,11 @@ using Nop.Web.Models.Customer;
 namespace Kivvi.Plugin.Misc.Opc.Services;
 
 /// <summary>
-/// Derives the values the simplified Kivvi registration form no longer asks for.
-/// The card collects first name, email, street address, city, phone and password, so the
-/// confirmation email mirrors the email and the confirmation password mirrors the password.
+/// Derives the confirmation values a simplified registration form does not ask for: when the form
+/// posts no confirmation email, it mirrors the email; when it posts no confirmation password, it
+/// mirrors the password. A form that does render the confirmation fields (the Voyage registration
+/// page) is left to the core validation, so a mismatch is still reported.
+///
 /// Runs on <see cref="ModelReceivedEvent{T}"/>, published by <c>PublishModelEventsAttribute</c>
 /// on <c>BaseController</c>, which fires after model binding but before the action reads
 /// <c>ModelState.IsValid</c>.
@@ -21,6 +24,21 @@ namespace Kivvi.Plugin.Misc.Opc.Services;
 /// </summary>
 public class RegisterModelReceivedConsumer : IConsumer<ModelReceivedEvent<BaseNopModel>>
 {
+    #region Fields
+
+    private readonly IHttpContextAccessor _httpContextAccessor;
+
+    #endregion
+
+    #region Ctor
+
+    public RegisterModelReceivedConsumer(IHttpContextAccessor httpContextAccessor)
+    {
+        _httpContextAccessor = httpContextAccessor;
+    }
+
+    #endregion
+
     #region Utilities
 
     /// <summary>
@@ -44,15 +62,22 @@ public class RegisterModelReceivedConsumer : IConsumer<ModelReceivedEvent<BaseNo
         if (eventMessage.Model is not RegisterModel model)
             return Task.CompletedTask;
 
+        var request = _httpContextAccessor.HttpContext?.Request;
         var modelState = eventMessage.ModelState;
 
-        //the email is entered once and the password once - mirror both into the
-        //confirmation fields the form does not render
-        model.ConfirmEmail = model.Email;
-        model.ConfirmPassword = model.Password;
+        if (!request.FormHasField(nameof(model.ConfirmEmail)))
+        {
+            model.ConfirmEmail = model.Email;
+            ClearErrors(modelState, nameof(model.ConfirmEmail));
+        }
 
-        ClearErrors(modelState, nameof(model.ConfirmEmail));
-        ClearErrors(modelState, nameof(model.ConfirmPassword));
+        //absent (simplified form) or left empty (Voyage form, where the confirm row is hidden by
+        //voyage.storefront.css). A filled-in confirmation that differs still fails core validation.
+        if (!request.FormHasField(nameof(model.ConfirmPassword)) || string.IsNullOrEmpty(model.ConfirmPassword))
+        {
+            model.ConfirmPassword = model.Password;
+            ClearErrors(modelState, nameof(model.ConfirmPassword));
+        }
 
         return Task.CompletedTask;
     }

@@ -64,6 +64,10 @@ public class OpcController : BasePluginController
         await _baseAdminModelFactory.PrepareCountriesAsync(model.AvailableCountries, defaultItemText: await _localizationService.GetResourceAsync("Admin.Kivvi.Opc.Configuration.SelectCountry"));
         model.AvailableAddressFields = await OpcExtension.GetAddressPropertiesAsync();
 
+        //states of the default billing country - pick and save the country first
+        await _baseAdminModelFactory.PrepareStatesAndProvincesAsync(model.AvailableStates,
+            model.DefaultBillingAddressCountryId > 0 ? model.DefaultBillingAddressCountryId : null);
+
         if (storeId > 0)
         {
             model.EnableOnePageCheckout_OverrideForStore = await _settingService.SettingExistsAsync(opcSettings, x => x.EnableOnePageCheckout, storeId);
@@ -81,6 +85,7 @@ public class OpcController : BasePluginController
             model.PreselectShipToSameAddress_OverrideForStore = await _settingService.SettingExistsAsync(opcSettings, x => x.PreselectShipToSameAddress, storeId);
             model.SaveBillingAddressOnChangeFields_OverrideForStore = await _settingService.SettingExistsAsync(opcSettings, x => x.SaveBillingAddressOnChangeFields, storeId);
             model.DefaultBillingAddressCountryId_OverrideForStore = await _settingService.SettingExistsAsync(opcSettings, x => x.DefaultBillingAddressCountryId, storeId);
+            model.DefaultStateProvinceId_OverrideForStore = await _settingService.SettingExistsAsync(opcSettings, x => x.DefaultStateProvinceId, storeId);
 
             model.PreselectPreviousShippingAddress_OverrideForStore = await _settingService.SettingExistsAsync(opcSettings, x => x.PreselectPreviousShippingAddress, storeId);
             model.DefaultShippingAddressCountryId_OverrideForStore = await _settingService.SettingExistsAsync(opcSettings, x => x.DefaultShippingAddressCountryId, storeId);
@@ -121,6 +126,7 @@ public class OpcController : BasePluginController
         await _settingService.SaveSettingOverridablePerStoreAsync(opcSettings, x => x.PreselectShipToSameAddress, model.PreselectShipToSameAddress_OverrideForStore, storeScope, false);
         await _settingService.SaveSettingOverridablePerStoreAsync(opcSettings, x => x.SaveBillingAddressOnChangeFields, model.SaveBillingAddressOnChangeFields_OverrideForStore, storeScope, false);
         await _settingService.SaveSettingOverridablePerStoreAsync(opcSettings, x => x.DefaultBillingAddressCountryId, model.DefaultBillingAddressCountryId_OverrideForStore, storeScope, false);
+        await _settingService.SaveSettingOverridablePerStoreAsync(opcSettings, x => x.DefaultStateProvinceId, model.DefaultStateProvinceId_OverrideForStore, storeScope, false);
 
         await _settingService.SaveSettingOverridablePerStoreAsync(opcSettings, x => x.PreselectPreviousShippingAddress, model.PreselectPreviousShippingAddress_OverrideForStore, storeScope, false);
         await _settingService.SaveSettingOverridablePerStoreAsync(opcSettings, x => x.DefaultShippingAddressCountryId, model.DefaultShippingAddressCountryId_OverrideForStore, storeScope, false);

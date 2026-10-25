@@ -1,0 +1,837 @@
+/*
+** One page checkout - Voyage theme
+**
+** Loaded by Themes/Voyage/Views/Opc/Checkout.cshtml (checkout page) and by the Voyage OpcFooter
+** view (Buy Now buttons, site-wide). Voyage itself already styles .opc, .step-title, .method-list,
+** .cart, .total-info and .cart-collaterals - this file only adds the two-column layout and the
+** pieces Voyage has no rules for. Colours and fonts mirror Voyage's styles.css:
+**   text #000, accent #e43d51, error #e31d31, muted #888, panel #f3f3f3, borders #eee / #ddd,
+**   headings 'DM Serif Display'.
+** Breakpoints mirror Voyage: 1024px (768.css tier) and 1261px (1260.css).
+*/
+
+
+/* ---------------------------------------------------------------- layout */
+
+.opc-voyage .page-body {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.opc-voyage-row {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+
+.opc-voyage-steps,
+.opc-voyage-summary {
+    min-width: 0;
+}
+
+/* the step boxes only - the address / method / payment partials use .section inside a step too,
+   and a border there drew boxes around the address picker and the address form */
+.opc-voyage-steps > .section,
+.opc-voyage .checkout-method-wrapper > .section {
+    margin: 0 0 15px;
+    border: 1px solid #f3f3f3;
+}
+
+/* the partials hard-code step numbers (2, 4) that no longer describe the order on this page */
+.opc-voyage .step-title .number {
+    display: none;
+}
+
+.opc-voyage .step-title .step-title-text {
+    display: flex;
+    align-items: center;
+}
+
+/* a step inside a section already has the section's border - no second frame */
+.opc-voyage .section .step.a-item {
+    padding: 0;
+}
+
+.opc-voyage .section .step.a-item > form,
+.opc-voyage .section .step.a-item > .checkout-data,
+.opc-voyage .spc-billing .step.a-item,
+.opc-voyage .spc-shipping-address .step.a-item {
+    padding: 25px 15px;
+}
+
+.opc-voyage .step.a-item {
+    text-align: left;
+}
+
+.opc-voyage .method-list {
+    max-width: none;
+}
+
+/* shipping method row: radio, truck icon, name + description, fee on one line - the inline svg
+   in _ShippingMethods has no size of its own and grows to the full row width */
+.opc-voyage .shipping-method .method-name {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.opc-voyage .shipping-method .method-icon {
+    flex: 0 0 auto;
+    display: inline-flex;
+    width: 28px;
+    height: 28px;
+    color: #000;
+}
+
+.opc-voyage .shipping-method .method-icon svg {
+    width: 100%;
+    height: 100%;
+}
+
+.opc-voyage .shipping-method .method-details {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin: 0;
+    cursor: pointer;
+}
+
+.opc-voyage .shipping-method .method-details .method-description {
+    margin: 0;
+    padding: 0;
+}
+
+.opc-voyage .shipping-method .method-fee {
+    flex: 0 0 auto;
+    font-weight: 600;
+    color: #000;
+}
+
+.opc-voyage .ship-to-same-address,
+.opc-voyage .pickup-in-store,
+.opc-voyage .use-reward-points {
+    max-width: none;
+    margin: 0 0 20px;
+    text-align: left;
+}
+
+/* SuperMart always ships to the billing address: the checkbox stays in the form (it still posts
+   ShipToSameAddress, pre-ticked by PreselectShipToSameAddress) but is not offered to the customer */
+.opc-voyage .spc-billing .ship-to-same-address {
+    display: none;
+}
+
+/* email / company / country rows the address partials mark [hidden] - Voyage's .inputs display
+   rules would otherwise show them again */
+.opc-voyage .edit-address .inputs[hidden] {
+    display: none;
+}
+
+.opc-voyage .select-billing-address,
+.opc-voyage .select-shipping-address {
+    margin: 0 0 20px;
+}
+
+.opc-voyage .address-select {
+    width: 100%;
+}
+
+.opc-voyage .enter-address:before {
+    /* Voyage draws a large address icon above the multi-step new-address form; it only pushes
+       the form down here */
+    display: none;
+}
+
+.opc-voyage .edit-address .inputs {
+    width: 100%;
+    text-align: left;
+}
+
+.opc-voyage .edit-address .inputs input[type="text"],
+.opc-voyage .edit-address .inputs input[type="email"],
+.opc-voyage .edit-address .inputs input[type="tel"],
+.opc-voyage .edit-address .inputs select {
+    width: 100%;
+    max-width: none;
+}
+
+@media all and (min-width: 1024px) {
+
+    .opc-voyage-row {
+        flex-direction: row;
+        align-items: flex-start;
+    }
+
+    .opc-voyage-steps {
+        flex: 1 1 55%;
+    }
+
+    .opc-voyage-summary {
+        flex: 1 1 45%;
+        position: sticky;
+        top: 20px;
+    }
+}
+
+@media all and (min-width: 1261px) {
+
+    .opc-voyage-row {
+        gap: 50px;
+    }
+
+    .opc-voyage-steps {
+        flex-basis: 58%;
+    }
+
+    .opc-voyage-summary {
+        flex-basis: 42%;
+    }
+}
+
+
+/* ---------------------------------------------------------------- order summary */
+
+.opc-voyage-summary > .step-title {
+    margin: 0;
+}
+
+.opc-voyage-summary #checkout-step-confirm-order {
+    border: 1px solid #f3f3f3;
+    border-top: none;
+    padding: 20px 15px;
+}
+
+.opc-voyage-summary .order-review-wrapper:empty,
+.opc-voyage-summary .order-review:empty {
+    display: none;
+}
+
+.opc-voyage-summary .table-wrapper {
+    margin: 0 0 20px;
+    overflow-x: auto;
+}
+
+/* the summary column is narrow: drop the header row, Voyage's .td-title labels name each cell */
+.opc-voyage-summary .cart .cart-header-row {
+    display: none;
+}
+
+.opc-voyage-summary .cart td {
+    vertical-align: middle;
+}
+
+.opc-voyage-summary .cart .product-picture img {
+    max-width: 70px;
+    height: auto;
+}
+
+.opc-voyage-summary .cart td.opc-remove {
+    width: 1px;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.opc-voyage-summary .cart .opc-remove-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: none;
+    padding: 0;
+    color: #888;
+    cursor: pointer;
+}
+
+/* remove button placement: own column on desktop, right after the product name in Voyage's
+   card layout (<= 1260px, mobile.css), where the column is pinned to a corner of the card */
+.opc-voyage-summary .cart .opc-remove-inline {
+    display: none;
+}
+
+@media all and (max-width: 1260px) {
+    .opc-voyage-summary .cart td.opc-remove {
+        display: none;
+    }
+
+    /* fixed in the top right corner of the product cell; the name wraps before it */
+    .opc-voyage-summary .cart td.product {
+        position: relative;
+        padding-right: 36px;
+    }
+
+    .opc-voyage-summary .cart .opc-remove-inline {
+        display: inline-flex;
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 28px;
+        height: 28px;
+    }
+}
+
+.opc-voyage-summary .cart .opc-remove-btn:hover,
+.opc-voyage-summary .cart .opc-remove-btn:focus-visible {
+    color: #e43d51;
+}
+
+.opc-voyage-summary .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.opc-voyage-summary .cart-footer {
+    display: block;
+}
+
+.opc-voyage-summary .cart-collaterals {
+    width: auto;
+    margin: 0 0 20px;
+}
+
+.opc-voyage-summary .deals > div + div {
+    margin-top: 15px;
+}
+
+/* the generic coupon box wraps input + button in a .row - let it fill Voyage's .coupon-code */
+.opc-voyage-summary .coupon-code .row {
+    display: flex;
+    flex-grow: 1;
+    margin: 0;
+}
+
+.opc-voyage-summary .coupon-code input[type="button"] {
+    flex: 0 0 auto;
+    border: none;
+    background: none;
+    padding: 0 0 0 10px;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.opc-voyage-summary .coupon-code input[type="button"]:disabled {
+    color: #bbb;
+    cursor: default;
+}
+
+.opc-voyage-summary .coupon-code input[type="button"]:not(:disabled):hover {
+    color: #e43d51;
+}
+
+.opc-voyage-summary .checkout-attributes-wrapper {
+    margin: 0 0 20px;
+    text-align: left;
+}
+
+/* Voyage gives .cart-footer .totals width 48% / max-width 480px (beside the deals on the cart
+   page); in the summary column it sits under them and spans the full width like they do */
+.opc-voyage-summary .cart-footer .totals {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+}
+
+.opc-voyage-summary .terms-of-service {
+    max-width: none;
+    margin: 15px 0 0;
+    text-align: left;
+}
+
+.opc-voyage-summary .checkout-buttons {
+    margin: 20px 0 0;
+}
+
+.opc-voyage-summary #confirm-order-button {
+    width: 100%;
+    height: 55px;
+    font-size: 15px;
+}
+
+.opc-voyage #error-message-list:empty {
+    display: none;
+}
+
+.opc-voyage #error-message-list {
+    margin: 15px 0 0;
+    padding: 0;
+    color: #e31d31;
+    text-align: left;
+}
+
+
+/* ---------------------------------------------------------------- quantity stepper */
+
+/* mockup: number on the left, + over - stacked on the right, one border around all three.
+   OPC buttons instead of the theme's .increase/.decrease spans (those are bound by the theme
+   script and would change the value twice). Shown only when the OPC setting "Allow edit for
+   shoppingcart items" is on. */
+.opc-qty {
+    display: inline-grid;
+    grid-template-columns: 40px 26px;
+    grid-template-rows: 22px 22px;
+    border: 1px solid #ddd;
+    background-color: #fff;
+    vertical-align: middle;
+}
+
+.opc-qty .qty-input,
+.opc-voyage .opc-qty .qty-input,
+.opc-voyage .cart .quantity .opc-qty .qty-input {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    width: 40px;
+    height: 44px;
+    border: none;
+    margin: 0; /* Voyage's .qty-wrapper .qty-input adds 0 22px - pushed the number out of view */
+    padding: 0;
+    background: transparent;
+    text-align: center;
+    font-size: 14px;
+    color: #000;
+}
+
+.opc-qty .opc-qty-button {
+    grid-column: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 22px;
+    border: none;
+    background-color: #f3f3f3;
+    padding: 0;
+    font-size: 15px;
+    line-height: 1;
+    color: #666;
+    cursor: pointer;
+}
+
+.opc-qty .opc-qty-increase {
+    grid-row: 1;
+    border-bottom: 1px solid #fff;
+}
+
+.opc-qty .opc-qty-decrease {
+    grid-row: 2;
+}
+
+.opc-qty .opc-qty-button:hover {
+    background-color: #e9e9e9;
+    color: #e43d51;
+}
+
+
+/* ---------------------------------------------------------------- free shipping progress */
+
+.spc-free-shipping-progress:empty {
+    display: none;
+}
+
+.opc-voyage .free-shipping-progress {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 0 0 15px;
+    background-color: #f3f3f3;
+    padding: 15px;
+}
+
+.opc-voyage .free-shipping-progress .fsp-icon {
+    flex: 0 0 auto;
+    width: 44px;
+}
+
+.opc-voyage .free-shipping-progress .fsp-icon svg {
+    width: 44px;
+    height: 30px;
+}
+
+.opc-voyage .free-shipping-progress .fsp-body {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.opc-voyage .free-shipping-progress .fsp-text {
+    margin: 0 0 8px;
+    font-weight: 600;
+    color: #000;
+}
+
+.opc-voyage .free-shipping-progress .fsp-track {
+    height: 6px;
+    background-color: #ddd;
+    overflow: hidden;
+}
+
+.opc-voyage .free-shipping-progress .fsp-fill {
+    height: 100%;
+    background-color: #000;
+    transition: width .4s ease;
+}
+
+.opc-voyage .free-shipping-progress.qualified .fsp-fill {
+    background-color: #e43d51;
+}
+
+.opc-voyage .free-shipping-progress .fsp-button {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 40px;
+    border: 1px solid #000;
+    padding: 0 15px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    color: #000;
+}
+
+.opc-voyage .free-shipping-progress .fsp-button:hover {
+    border-color: #e43d51;
+    color: #e43d51;
+}
+
+.opc-voyage .free-shipping-progress .fsp-arrow {
+    width: 16px;
+    height: 16px;
+}
+
+@media all and (max-width: 600px) {
+
+    .opc-voyage .free-shipping-progress {
+        flex-wrap: wrap;
+    }
+
+    .opc-voyage .free-shipping-progress .fsp-button {
+        flex: 1 1 100%;
+        justify-content: center;
+    }
+}
+
+
+/* ---------------------------------------------------------------- estimate shipping */
+
+.opc-voyage .spc-estimate-shipping:empty {
+    display: none;
+}
+
+.opc-voyage .estimate-shipping {
+    border: 1px solid #f3f3f3;
+    padding: 20px 15px;
+    text-align: left;
+}
+
+.opc-voyage .estimate-shipping .title {
+    margin: 0 0 15px;
+    font-family: 'DM Serif Display', serif;
+    font-size: 21px;
+}
+
+.opc-voyage .estimate-shipping .title strong {
+    font-weight: 400;
+}
+
+.opc-voyage .estimate-shipping .inputs {
+    width: 100%;
+    margin: 0 0 15px;
+}
+
+.opc-voyage .estimate-shipping .inputs select,
+.opc-voyage .estimate-shipping .inputs input {
+    width: 100%;
+}
+
+.opc-voyage .estimate-shipping .buttons {
+    justify-content: flex-start;
+    margin: 0;
+}
+
+.opc-voyage .estimate-shipping-button {
+    height: 50px;
+    border: 1px solid #000;
+    background: none;
+    padding: 0 20px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #000;
+}
+
+.opc-voyage .estimate-shipping-button:hover {
+    border-color: #e43d51;
+    color: #e43d51;
+}
+
+.opc-voyage .estimate-shipping-result:not(:empty) {
+    margin: 15px 0 0;
+}
+
+
+/* ---------------------------------------------------------------- Buy Now (catalog + product page) */
+
+.item-box .opc-buy-now {
+    margin-top: 10px;
+}
+
+.item-box .product-box-add-to-cart-button-checkout {
+    width: 100%;
+    height: 45px;
+    border: 1px solid #000;
+    background: #fff;
+    padding: 0 15px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #000;
+    cursor: pointer;
+}
+
+.item-box .product-box-add-to-cart-button-checkout:hover {
+    border-color: #e43d51;
+    color: #e43d51;
+}
+
+.opc-buy-now-panel {
+    margin-top: 10px;
+}
+
+.opc-buy-now-panel .add-to-cart-checkout-button {
+    width: 100%;
+    height: 50px;
+    border: 1px solid #000;
+    background: #fff;
+    padding: 0 20px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #000;
+    cursor: pointer;
+}
+
+.opc-buy-now-panel .add-to-cart-checkout-button:hover {
+    border-color: #e43d51;
+    color: #e43d51;
+}
+
+
+/* ---------------------------------------------------------------- state / province picker (Select2) */
+
+/* opc.voyage.js turns the state select into a searchable Select2; make it look like Voyage's
+   own form fields (50px, #ddd border, no radius) */
+.opc-voyage .select2-container--default .select2-selection--single {
+    height: 50px;
+    border: 1px solid #ddd;
+    border-radius: 0;
+    background-color: #fff;
+}
+
+/* Voyage zeroes the font inside .inputs (inline-block gap trick) and only resets it on its own
+   fields - without this the selected state is drawn at 0px and the box looks empty */
+.opc-voyage .inputs .select2-container {
+    font-size: 13px;
+}
+
+.opc-voyage .select2-container--default .select2-selection--single .select2-selection__rendered {
+    padding: 0 40px 0 15px;
+    line-height: 48px;
+    color: #000;
+}
+
+.opc-voyage .select2-container--default .select2-selection--single .select2-selection__arrow {
+    top: 0;
+    right: 10px;
+    height: 48px;
+}
+
+.opc-voyage .select2-container--default.select2-container--focus .select2-selection--single,
+.opc-voyage .select2-container--default.select2-container--open .select2-selection--single {
+    border-color: #000;
+}
+
+.opc-voyage-select2-dropdown {
+    border: 1px solid #000;
+    border-radius: 0;
+}
+
+.opc-voyage-select2-dropdown .select2-search__field {
+    height: 40px;
+    border: 1px solid #ddd;
+    padding: 0 10px;
+}
+
+.opc-voyage-select2-dropdown .select2-results__option {
+    padding: 10px 15px;
+}
+
+.opc-voyage-select2-dropdown .select2-results__option--highlighted[aria-selected] {
+    background-color: #000;
+    color: #fff;
+}
+
+
+/* ---------------------------------------------------------------- compact spacing (checkout page only) */
+
+/* Voyage's page defaults are tuned for content pages (45px title padding, 140px under the page,
+   50px fields, 30px step padding); on the checkout they made the page very tall. Scoped to
+   .html-opc-checkout-page, so the rest of the store keeps Voyage's spacing. */
+
+.html-opc-checkout-page .center-1 {
+    margin-bottom: 40px;
+}
+
+.html-opc-checkout-page .center-1 .page-title,
+.html-opc-checkout-page .opc-voyage .page-title {
+    padding: 15px 0 10px;
+}
+
+.html-opc-checkout-page .opc-voyage .page-title h1 {
+    font-size: 26px;
+}
+
+.opc-voyage-row {
+    gap: 20px;
+}
+
+@media all and (min-width: 1261px) {
+    .opc-voyage-row {
+        gap: 30px;
+    }
+}
+
+/* step headers and bodies */
+.opc-voyage .step-title {
+    padding: 12px 15px;
+}
+
+.opc-voyage .step-title .title {
+    font-size: 19px;
+}
+
+.opc-voyage-steps > .section,
+.opc-voyage .checkout-method-wrapper > .section,
+.opc-voyage .free-shipping-progress {
+    margin-bottom: 10px;
+}
+
+.opc-voyage .section .step.a-item > form,
+.opc-voyage .section .step.a-item > .checkout-data,
+.opc-voyage .spc-billing .step.a-item,
+.opc-voyage .spc-shipping-address .step.a-item {
+    padding: 15px;
+}
+
+.opc-voyage .step.a-item {
+    padding: 15px;
+}
+
+/* address form */
+.opc-voyage .edit-address .inputs,
+.opc-voyage .select-billing-address,
+.opc-voyage .select-shipping-address {
+    margin-bottom: 12px;
+}
+
+.opc-voyage .edit-address .inputs label,
+.opc-voyage .section > label {
+    margin-bottom: 4px;
+}
+
+.opc-voyage .inputs input[type="text"],
+.opc-voyage .inputs input[type="email"],
+.opc-voyage .inputs input[type="tel"],
+.opc-voyage .inputs select,
+.opc-voyage .address-select {
+    height: 42px;
+}
+
+.opc-voyage .select2-container--default .select2-selection--single {
+    height: 42px;
+}
+
+.opc-voyage .select2-container--default .select2-selection--single .select2-selection__rendered {
+    line-height: 40px;
+}
+
+.opc-voyage .select2-container--default .select2-selection--single .select2-selection__arrow {
+    height: 40px;
+}
+
+/* shipping / payment methods */
+.opc-voyage .method-list li {
+    margin-bottom: 8px;
+    padding: 12px 15px;
+}
+
+.opc-voyage .free-shipping-progress {
+    padding: 10px 15px;
+}
+
+/* order summary */
+.opc-voyage-summary #checkout-step-confirm-order {
+    padding: 12px 15px;
+}
+
+.opc-voyage-summary .table-wrapper,
+.opc-voyage-summary .cart-collaterals {
+    margin-bottom: 12px;
+}
+
+.opc-voyage-summary .cart td {
+    padding-top: 8px;
+    padding-bottom: 8px;
+}
+
+.opc-voyage-summary .cart .product-picture img {
+    max-width: 56px;
+}
+
+.opc-voyage-summary .cart-collaterals .title {
+    margin-bottom: 6px;
+    font-size: 18px;
+}
+
+.opc-voyage-summary .cart-collaterals .coupon-code input {
+    height: 42px;
+}
+
+.opc-voyage-summary .total-info {
+    margin-bottom: 0;
+    padding: 12px 15px;
+}
+
+.opc-voyage-summary .cart-total td {
+    padding-top: 3px;
+    padding-bottom: 3px;
+}
+
+.opc-voyage-summary .checkout-buttons {
+    margin-top: 12px;
+}
+
+.opc-voyage-summary #confirm-order-button {
+    height: 48px;
+}
+
+.opc-voyage .estimate-shipping {
+    padding: 12px 15px;
+}
+
+/* wider checkout: Voyage fixes .master-wrapper-content at 1200px (more from 1540px) on desktop,
+   leaving wide empty margins beside the two columns. Checkout page only. */
+@media all and (min-width: 1261px) {
+    .html-opc-checkout-page .master-wrapper-content {
+        width: auto;
+        max-width: 1800px;
+        padding: 0 30px;
+    }
+
+    .html-opc-checkout-page .opc-voyage .page-body {
+        max-width: none;
+    }
+}

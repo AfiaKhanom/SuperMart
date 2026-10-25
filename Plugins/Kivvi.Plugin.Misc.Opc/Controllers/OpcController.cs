@@ -286,8 +286,22 @@ public class OpcController : BasePublicController
         }
     }
 
+    /// <summary>
+    /// Addresses built straight from the form (ConfirmOrder) skip model binding and with it
+    /// CheckoutAddressEmailModelReceivedConsumer - give them the same email fallback here
+    /// </summary>
+    private async Task EnsureAddressEmailAsync(AddressModel model)
+    {
+        if (model == null || !OpcExtension.NeedsCheckoutAddressEmail(model.Email))
+            return;
+
+        model.Email = OpcExtension.GetCheckoutAddressEmail(await _workContext.GetCurrentCustomerAsync(), model.PhoneNumber);
+    }
+
     private async Task<IEnumerable<string>> ValidateAddress(AddressModel model, string customAttributes)
     {
+        await EnsureAddressEmailAsync(model);
+
         var validationResult = new AddressValidator(_localizationService, _stateProvinceService, _addressSettings, _customerSettings).Validate(model);
         List<string> list = new List<string>();
         if (!validationResult.IsValid)
@@ -347,6 +361,8 @@ public class OpcController : BasePublicController
 
     private async Task<Address> SaveOrUpdateAddress(AddressModel model, string customAttributes, string addressType)
     {
+        await EnsureAddressEmailAsync(model);
+
         var currentCustomer = await _workContext.GetCurrentCustomerAsync();
         var currentAddress = await _addressService.GetAddressByIdAsync(model.Id);
 
@@ -549,6 +565,8 @@ public class OpcController : BasePublicController
 
     private async Task<Address> SaveAddress(AddressModel model, string customAttributes)
     {
+        await EnsureAddressEmailAsync(model);
+
         var currentCustomer = await _workContext.GetCurrentCustomerAsync();
         var currrentCustomerAddress = (await _customerService.GetAddressesByCustomerIdAsync(currentCustomer.Id)).ToList();
         var address = _addressService.FindAddress(currrentCustomerAddress, model.FirstName, model.LastName, model.PhoneNumber,
@@ -618,6 +636,8 @@ public class OpcController : BasePublicController
 
     private async Task<Address> UpdateSelectedAddressAsync(Address address, AddressModel model, string customAttributes, string addressType)
     {
+        await EnsureAddressEmailAsync(model);
+
         var currentCustomer = await _workContext.GetCurrentCustomerAsync();
 
         //ToEntity copies the model's Id across, and a model built by the caller rather than by

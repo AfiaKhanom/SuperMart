@@ -1,0 +1,27 @@
+@using Nop.Core
+@inject IWorkContext workContext
+
+@*Voyage version of the Footer widget:
+    - loads the Voyage OPC stylesheet instead of the generic Contents/css/styles.css, which was
+      written for another theme and restyles Voyage pages site-wide
+    - leaves out public.cartqty.js: Voyage's cart already renders its own +/- quantity controls,
+      the script would add a second set
+    - points BuyNow at Voyage's cart count selector*@
+@{
+    var supportRtl = (await workContext.GetWorkingLanguageAsync()).Rtl;
+
+    if (supportRtl)
+    {
+        NopHtml.AppendCssFileParts("~/Plugins/Kivvi.Plugin.Misc.Opc/Themes/Voyage/Content/css/opc.voyage.rtl.css", string.Empty, true);
+    }
+    else
+    {
+        NopHtml.AppendCssFileParts("~/Plugins/Kivvi.Plugin.Misc.Opc/Themes/Voyage/Content/css/opc.voyage.css", string.Empty, true);
+    }
+}
+<script src="~/Plugins/Kivvi.Plugin.Misc.Opc/Contents/js/public.buynow.js" asp-location="Footer" asp-exclude-from-bundle="true"></script>
+
+<script asp-location="Footer" asp-exclude-from-bundle="true">
+    @*an inline object, not a global "localized_data" - the checkout page uses that name for its own resources*@
+    BuyNow.init(false, '.cart-qty', '.wishlist-qty', '#flyout-cart', { AjaxCartFailure: "@T("AjaxCart.Failure")" });
+</script>

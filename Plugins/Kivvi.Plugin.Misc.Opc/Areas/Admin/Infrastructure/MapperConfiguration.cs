@@ -15,6 +15,8 @@ public class MapperConfiguration : Profile, IOrderedMapperProfile
            .ForMember(model => model.BypassShoppingCartPage_OverrideForStore, options => options.Ignore())
            .ForMember(model => model.DefaultBillingAddressCountryId_OverrideForStore, options => options.Ignore())
            .ForMember(model => model.DefaultShippingAddressCountryId_OverrideForStore, options => options.Ignore())
+           .ForMember(model => model.DefaultStateProvinceId_OverrideForStore, options => options.Ignore())
+           .ForMember(model => model.AvailableStates, options => options.Ignore())
            .ForMember(model => model.EnableOnePageCheckout_OverrideForStore, options => options.Ignore())
            .ForMember(model => model.PreselectPreviousBillingAddress_OverrideForStore, options => options.Ignore())
            .ForMember(model => model.PreselectPreviousShippingAddress_OverrideForStore, options => options.Ignore())

@@ -1,4 +1,5 @@
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Nop.Core;
 using Nop.Services.Events;
@@ -9,10 +10,11 @@ using Nop.Web.Models.Customer;
 namespace Kivvi.Plugin.Misc.Opc.Services;
 
 /// <summary>
-/// Fills in the address fields the account address form no longer asks for. The Kivvi form
-/// collects full name, street address, city and phone; the last name comes from the name split
-/// done in the view, and the email is taken from the account so the address still carries a
-/// contact address for order notifications.
+/// Fills in the address fields a simplified account address form does not ask for. Each fallback
+/// and each validation clear applies only when the posted form has no input for that field: the
+/// Kivvi form (full name, street address, city, phone) gets its last name and email filled in,
+/// while a form that renders the field (the core address form Voyage uses) keeps the core
+/// validation, so a required field left empty still blocks the save.
 ///
 /// Runs on <see cref="ModelReceivedEvent{T}"/>, published by <c>PublishModelEventsAttribute</c> on
 /// <c>BaseController</c> after model binding but before the action reads <c>ModelState.IsValid</c>.
@@ -23,14 +25,17 @@ public class CustomerAddressModelReceivedConsumer : IConsumer<ModelReceivedEvent
 {
     #region Fields
 
+    private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly IWorkContext _workContext;
 
     #endregion
 
     #region Ctor
 
-    public CustomerAddressModelReceivedConsumer(IWorkContext workContext)
+    public CustomerAddressModelReceivedConsumer(IHttpContextAccessor httpContextAccessor,
+        IWorkContext workContext)
     {
+        _httpContextAccessor = httpContextAccessor;
         _workContext = workContext;
     }
 
@@ -39,13 +44,17 @@ public class CustomerAddressModelReceivedConsumer : IConsumer<ModelReceivedEvent
     #region Utilities
 
     /// <summary>
-    /// Clears the validation errors raised for a field that is not present on the form.
-    /// The address sits under the "Address" prefix on <see cref="CustomerAddressEditModel"/>,
-    /// so that is how its keys appear in <c>ModelState</c>.
+    /// The address sits under the "Address" prefix on <see cref="CustomerAddressEditModel"/>, so
+    /// that is how its keys appear in both the posted form and <c>ModelState</c>
+    /// </summary>
+    private static string Key(string field) => $"Address.{field}";
+
+    /// <summary>
+    /// Clears the validation errors raised for a field that is not present on the form
     /// </summary>
     private static void ClearErrors(ModelStateDictionary modelState, string field)
     {
-        if (modelState.TryGetValue($"Address.{field}", out var entry))
+        if (modelState.TryGetValue(Key(field), out var entry))
         {
             entry.Errors.Clear();
             entry.ValidationState = ModelValidationState.Valid;
@@ -65,33 +74,48 @@ public class CustomerAddressModelReceivedConsumer : IConsumer<ModelReceivedEvent
         if (address is null)
             return;
 
-        //the visible field is a single "Full name" box; without scripting the hidden last name
-        //arrives empty, so it falls back to the same dot the view's split uses
-        if (string.IsNullOrWhiteSpace(address.LastName))
-            address.LastName = ".";
-
-        if (string.IsNullOrWhiteSpace(address.Email))
-        {
-            var customer = await _workContext.GetCurrentCustomerAsync();
-            address.Email = customer?.Email;
-        }
-
+        var request = _httpContextAccessor.HttpContext?.Request;
         var modelState = eventMessage.ModelState;
 
-        ClearErrors(modelState, nameof(address.LastName));
-        ClearErrors(modelState, nameof(address.Email));
+        //the Kivvi form has a single "Full name" box and no last name input; it falls back to the
+        //same dot the view's name split uses
+        if (!request.FormHasField(Key(nameof(address.LastName))))
+        {
+            if (string.IsNullOrWhiteSpace(address.LastName))
+                address.LastName = ".";
 
-        //fields the form does not render: their rules still run when the matching address
-        //setting is enabled in admin, and the error would land on an input the customer
-        //cannot see, leaving the page to silently redisplay itself. State/province and country
-        //are not in this list - the form posts both (country from a hidden input), so their
-        //errors belong on the visible select.
-        ClearErrors(modelState, nameof(address.Company));
-        ClearErrors(modelState, nameof(address.City));
-        ClearErrors(modelState, nameof(address.County));
-        ClearErrors(modelState, nameof(address.ZipPostalCode));
-        ClearErrors(modelState, nameof(address.Address2));
-        ClearErrors(modelState, nameof(address.FaxNumber));
+            ClearErrors(modelState, nameof(address.LastName));
+        }
+
+        //no email input: the address still needs a contact address for order notifications
+        if (!request.FormHasField(Key(nameof(address.Email))))
+        {
+            if (string.IsNullOrWhiteSpace(address.Email))
+            {
+                var customer = await _workContext.GetCurrentCustomerAsync();
+                address.Email = customer?.Email;
+            }
+
+            ClearErrors(modelState, nameof(address.Email));
+        }
+
+        //fields a simplified form does not render: their rules still run when the matching address
+        //setting is enabled in admin, and the error would land on an input the customer cannot
+        //see. State/province and country are not in this list - forms post both, so their errors
+        //belong on the visible select.
+        foreach (var field in new[]
+        {
+            nameof(address.Company),
+            nameof(address.City),
+            nameof(address.County),
+            nameof(address.ZipPostalCode),
+            nameof(address.Address2),
+            nameof(address.FaxNumber)
+        })
+        {
+            if (!request.FormHasField(Key(field)))
+                ClearErrors(modelState, field);
+        }
     }
 
     #endregion

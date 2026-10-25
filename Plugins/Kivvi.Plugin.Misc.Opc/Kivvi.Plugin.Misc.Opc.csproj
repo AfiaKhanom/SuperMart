@@ -49,6 +49,14 @@
     <None Remove="Views\Shared\Components\CategoryProducts\Default.cshtml" />
     <None Remove="Views\Shared\Components\OpcFreeShippingProgress\Default.cshtml" />
     <None Remove="Views\Shared\Components\OpcFreeShippingBanner\Default.cshtml" />
+    <None Remove="Themes\Voyage\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Voyage theme views and styles, see src/contexts/specs/opc-voyage-theme-spec.md -->
+    <Content Include="Themes\Voyage\**">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
   <ItemGroup>

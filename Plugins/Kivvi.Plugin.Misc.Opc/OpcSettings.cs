@@ -46,6 +46,12 @@ public class OpcSettings : ISettings
 
     public int DefaultBillingAddressCountryId { get; set; }
 
+    /// <summary>
+    /// State / province preselected on a new checkout address (billing and shipping) when the
+    /// address has none yet; 0 keeps the first entry of the list
+    /// </summary>
+    public int DefaultStateProvinceId { get; set; }
+
     public List<string> SaveBillingAddressOnChangeFields { get; set; }
 
     #endregion

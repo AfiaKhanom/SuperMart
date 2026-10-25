@@ -1,0 +1,46 @@
+/*
+** Voyage storefront adjustments (all public pages, Voyage theme only)
+**
+** Loaded by Infrastructure/PublicStylesEventConsumer.cs when the working theme is Voyage. Voyage's
+** own stylesheets are vendor files and are not edited (see .agents/rules/guardrails.md). Spacing
+** only - no direction-dependent rules, so the same file serves RTL.
+*/
+
+
+/* ---------------------------------------------------------------- registration page */
+
+/* Voyage spaces this long form for a marketing page: 45px title padding and 140px under the page
+   on desktop, 50px under every fieldset and 25px under every field */
+
+.html-registration-page .center-1 {
+    margin-bottom: 40px;
+}
+
+.html-registration-page .center-1 .page-title,
+.registration-page .page-title {
+    padding: 15px 0 10px;
+}
+
+/* no section headings ("Your Personal Details", "Your Contact Information", "Your Password"...) -
+   the field labels say enough on a short form; fields stay grouped by the fieldset spacing */
+.registration-page .fieldset > .title {
+    display: none;
+}
+
+.registration-page .fieldset {
+    margin-bottom: 14px;
+}
+
+.registration-page .inputs {
+    margin-bottom: 14px;
+}
+
+/* password is entered once: the confirm row is hidden, the browser's validation skips hidden
+   fields, and RegisterModelReceivedConsumer mirrors Password into the empty ConfirmPassword */
+.registration-page .inputs:has(> #ConfirmPassword) {
+    display: none;
+}
+
+.registration-page .buttons {
+    margin-top: 10px;
+}

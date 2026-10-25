@@ -17,6 +17,7 @@ public record ConfigurationModel : BaseNopModel, ISettingsModel
 
         AvailableAddressFields = new List<SelectListItem>();
         AvailableCountries = new List<SelectListItem>();
+        AvailableStates = new List<SelectListItem>();
     }
 
     #region General
@@ -77,6 +78,10 @@ public record ConfigurationModel : BaseNopModel, ISettingsModel
     public int DefaultBillingAddressCountryId { get; set; }
     public bool DefaultBillingAddressCountryId_OverrideForStore { get; set; }
 
+    [NopResourceDisplayName("Admin.Kivvi.Opc.Configuration.Fields.DefaultStateProvinceId")]
+    public int DefaultStateProvinceId { get; set; }
+    public bool DefaultStateProvinceId_OverrideForStore { get; set; }
+
     [NopResourceDisplayName("Admin.Kivvi.Opc.Configuration.Fields.SaveBillingAddressOnChangeFields")]
     public IList<string> SaveBillingAddressOnChangeFields { get; set; }
     public bool SaveBillingAddressOnChangeFields_OverrideForStore { get; set; }
@@ -123,4 +128,6 @@ public record ConfigurationModel : BaseNopModel, ISettingsModel
 
     public IList<SelectListItem> AvailableAddressFields { get; set; }
     public IList<SelectListItem> AvailableCountries { get; set; }
+
+    public IList<SelectListItem> AvailableStates { get; set; }
 }
