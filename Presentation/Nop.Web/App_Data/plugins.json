@@ -154,6 +154,10 @@
     {
       "SystemName": "SevenSpikes.Theme.Voyage",
       "Version": "4.7"
+    },
+    {
+      "SystemName": "Kivvi.Plugin.Misc.Opc",
+      "Version": "4.70.1.18"
     }
   ],
   "PluginNamesToUninstall": [],

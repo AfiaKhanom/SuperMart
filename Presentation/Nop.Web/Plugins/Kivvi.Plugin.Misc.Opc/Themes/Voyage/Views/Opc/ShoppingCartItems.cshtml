@@ -1,0 +1,191 @@
+@model ShoppingCartModel
+@using Nop.Core.Domain.Catalog
+@using Nop.Core.Domain.Media
+@inject MediaSettings mediaSettings
+
+@{
+    //trash icon, used by the remove button in its own column (desktop) and after the product
+    //name (Voyage card layout, up to 1260px)
+    var trashIcon = new Microsoft.AspNetCore.Html.HtmlString("<svg viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'> <path d='M3 6h18' /> <path d='M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2' /> <path d='M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6' /> <path d='M10 11v6M14 11v6' /> </svg>");
+}
+
+@*Voyage table.cart markup (see Themes/Voyage/Views/Shared/Components/OrderSummary/Default.cshtml),
+    with the core form-post remove/update controls swapped for the OPC ajax calls. The quantity
+    buttons deliberately avoid Voyage's .increase/.decrease classes: the theme's own quantity
+    module binds those and would change the value a second time.
+    No SKU column: the checkout summary is narrow and the SKU pushed it into a horizontal scroll
+    (CatalogSettings still shows SKUs elsewhere).*@
+<div class="table-wrapper">
+    <table class="cart">
+        <colgroup>
+            @if (Model.ShowProductImages)
+            {
+                <col />
+            }
+            <col />
+            @if (Model.ShowVendorName)
+            {
+                <col />
+            }
+            <col />
+            <col />
+            <col width="1" />
+            @if (Model.IsEditable)
+            {
+                <col width="1" />
+            }
+        </colgroup>
+        <thead>
+            <tr class="cart-header-row">
+                @if (Model.ShowProductImages)
+                {
+                    <th class="product-picture">
+                        @T("ShoppingCart.Image")
+                    </th>
+                }
+                <th class="product">
+                    @T("ShoppingCart.Product(s)")
+                </th>
+                @if (Model.ShowVendorName)
+                {
+                    <th class="vendor">
+                        @T("ShoppingCart.VendorName")
+                    </th>
+                }
+                <th class="unit-price">
+                    @T("ShoppingCart.UnitPrice")
+                </th>
+                <th class="quantity">
+                    @T("ShoppingCart.Quantity")
+                </th>
+                <th class="subtotal">
+                    @T("ShoppingCart.ItemTotal")
+                </th>
+                @if (Model.IsEditable)
+                {
+                    <th class="opc-remove">
+                        <span class="visually-hidden">@T("ShoppingCart.Remove")</span>
+                    </th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Items)
+            {
+                <tr class="cart-item-row">
+                    @if (Model.ShowProductImages)
+                    {
+                        <td class="product-picture">
+                            <a href="@(Url.RouteUrl<Product>(new { SeName = item.ProductSeName }))">
+                                <img alt="@item.Picture.AlternateText" src="@item.Picture.ImageUrl" title="@item.Picture.Title" width="@mediaSettings.DefaultImageQuality" />
+                            </a>
+                        </td>
+                    }
+                    <td class="product">
+                        <a href="@(Url.RouteUrl<Product>(new { SeName = item.ProductSeName }))" class="product-name">@item.ProductName</a>
+                        @if (Model.IsEditable && !item.DisableRemoval)
+                        {
+                            <button type="button" class="opc-remove-btn opc-remove-inline" title="@T("ShoppingCart.Remove")" aria-label="@T("ShoppingCart.Remove")" onclick="ShoppingCart.DeleteCartItem(@item.Id)">@trashIcon</button>
+                        }
+                        @if (!string.IsNullOrEmpty(item.AttributeInfo))
+                        {
+                            <div class="attributes">
+                                @Html.Raw(item.AttributeInfo)
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(item.RecurringInfo))
+                        {
+                            <div class="recurring-info">
+                                @Html.Raw(item.RecurringInfo)
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(item.RentalInfo))
+                        {
+                            <div class="rental-info">
+                                @Html.Raw(item.RentalInfo)
+                            </div>
+                        }
+                        @if (item.Warnings.Count > 0)
+                        {
+                            <div class="message-error">
+                                <ul>
+                                    @foreach (var warning in item.Warnings)
+                                    {
+                                        <li>@Html.Raw(warning)</li>
+                                    }
+                                </ul>
+                            </div>
+                        }
+                    </td>
+                    @if (Model.ShowVendorName)
+                    {
+                        <td class="vendor">
+                            <span class="vendor-name">@item.VendorName</span>
+                        </td>
+                    }
+                    <td class="unit-price">
+                        <label class="td-title">@T("ShoppingCart.UnitPrice"):</label>
+                        <span class="product-unit-price">@item.UnitPrice</span>
+                    </td>
+                    <td class="quantity">
+                        @if (Model.IsEditable)
+                        {
+                            if (item.AllowedQuantities.Count > 0)
+                            {
+                                <select name="itemquantity@(item.Id)" id="itemquantity@(item.Id)" class="qty-dropdown" aria-label="@T("ShoppingCart.Quantity")" onchange="ShoppingCart.cartQuantityChangeDropdown(this.value, @(item.Id))">
+                                    @foreach (var qty in item.AllowedQuantities)
+                                    {
+                                        <option selected="@qty.Selected" value="@qty.Value">@qty.Value</option>
+                                    }
+                                </select>
+                            }
+                            else
+                            {
+                                @*.cart-quantity tells public.cartqty.js this input already has a stepper*@
+                                <div class="cart-quantity opc-qty">
+                                    <input name="itemquantity@(item.Id)" id="itemquantity@(item.Id)" type="text" value="@(item.Quantity)" class="qty-input" aria-label="@T("ShoppingCart.Quantity")" readonly="readonly" />
+                                    <button type="button" class="opc-qty-button opc-qty-increase" aria-label="+" onclick="ShoppingCart.cartQuantityChange(@item.Id, true, true)">+</button>
+                                    <button type="button" class="opc-qty-button opc-qty-decrease" aria-label="&minus;" onclick="ShoppingCart.cartQuantityChange(@item.Id, false, true)">&minus;</button>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <label class="td-title">@T("ShoppingCart.Quantity"):</label>
+                            <span class="product-quantity">@item.Quantity</span>
+                        }
+                    </td>
+                    <td class="subtotal">
+                        <label class="td-title">@T("ShoppingCart.ItemTotal"):</label>
+                        <strong class="product-subtotal">@item.SubTotal</strong>
+                        @if (!string.IsNullOrEmpty(item.Discount))
+                        {
+                            <div class="discount">
+                                @T("ShoppingCart.ItemYouSave", item.Discount)
+                            </div>
+                            if (item.MaximumDiscountedQty.HasValue)
+                            {
+                                <div class="discount-additional-info">
+                                    @T("ShoppingCart.MaximumDiscountedQty", item.MaximumDiscountedQty.Value)
+                                </div>
+                            }
+                        }
+                    </td>
+                    @if (Model.IsEditable)
+                    {
+                        @*own classes, not Voyage's .remove-from-cart / .remove-btn: the theme styles
+                            those for the core cart page (checkbox column, text button)*@
+                        <td class="opc-remove">
+                            @if (!item.DisableRemoval)
+                            {
+                                <button type="button" class="opc-remove-btn" title="@T("ShoppingCart.Remove")" aria-label="@T("ShoppingCart.Remove")" onclick="ShoppingCart.DeleteCartItem(@item.Id)">
+                                    @trashIcon
+                                </button>
+                            }
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

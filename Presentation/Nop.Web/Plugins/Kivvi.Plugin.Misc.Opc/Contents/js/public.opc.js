@@ -860,6 +860,12 @@ var ShoppingCart = {
     this.checkoutAttributeUrl = checkoutAttributeUrl;
     this.selector = selector;
   },
+  //the header cart count lives in different markup per theme, so the checkout view may pass
+  //selector.cartQtySelector; without it the original header-links selector is kept
+  setCartQty: function (count) {
+    var cartQtySelector = (ShoppingCart.selector && ShoppingCart.selector.cartQtySelector) || '.header-links .cart-qty';
+    $(cartQtySelector).html(count);
+  },
   GetShoppingCartItems: function () {
     return new Promise((resolve, reject) => {
       $.ajax({
@@ -921,7 +927,7 @@ var ShoppingCart = {
         }).then((data) => {
           ConfirmOrder.loadOrderTotal().then((data) => {
             ShoppingCart.GetFlyOutCart().then((data) => {
-              $('.header-links .cart-qty').html(totalItems);
+              ShoppingCart.setCartQty(totalItems);
             });
           });
         });
@@ -965,7 +971,7 @@ var ShoppingCart = {
         }).then((data) => {
           ConfirmOrder.loadOrderTotal().then((data) => {
             ShoppingCart.GetFlyOutCart().then((data) => {
-              $('.header-links .cart-qty').html(totalItems);
+              ShoppingCart.setCartQty(totalItems);
             });
           });
         });
@@ -1005,7 +1011,7 @@ var ShoppingCart = {
           if (response.CartCount == 0) {
             $('#opc').html(ShoppingCart.localized_data.EmptyShoppingCart); //EmptyShoppingCart
             ShoppingCart.GetFlyOutCart().then((data) => {
-              $('.header-links .cart-qty').html(response.CartCount);
+              ShoppingCart.setCartQty(response.CartCount);
             });
           } else {
             ShoppingCart.GetShoppingCartItems().then((data) => {
@@ -1033,7 +1039,7 @@ var ShoppingCart = {
             }).then((data) => {
               ConfirmOrder.loadOrderTotal().then((data) => {
                 ShoppingCart.GetFlyOutCart().then((data) => {
-                  $('.header-links .cart-qty').html(totalItems);
+                  ShoppingCart.setCartQty(totalItems);
                   ShoppingCart.loadCheckoutAttributes();
                 });
               });
@@ -1157,6 +1163,36 @@ var ConfirmOrder = {
 
       $("#confirm-order-button").prop('disabled', true);
 
+      //the address auto-saves silently while it is typed; this is where it is validated. A new
+      //or edited billing address is saved first, and its errors are shown on the form
+      if (typeof Billing !== 'undefined' && Billing.selector && $(Billing.selector.billingFormSelector).length > 0) {
+        Billing.modifyAddress().then((data) => {
+          if (data && data.error) {
+            if (data.html) {
+              $(Billing.selector.billingAddressSelector).html(data.html);
+              Billing.initializeCountrySelect();
+            }
+            if (typeof displayBarNotification === 'function' && data.message) {
+              displayBarNotification(Array.isArray(data.message) ? data.message.slice(0, 1) : data.message, 'warning', 0);
+            }
+            var $billing = $(Billing.selector.billingAddressSelector);
+            if ($billing.length) {
+              $('html, body').animate({ scrollTop: $billing.offset().top - 80 }, 300);
+            }
+            $("#confirm-order-button").prop('disabled', false);
+            return;
+          }
+          ConfirmOrder.submit();
+        }).catch(Checkout.ajaxFailure);
+      } else {
+        ConfirmOrder.submit();
+      }
+    } else {
+      return false;
+    }
+  },
+  submit: function () {
+    {
       var data = $("#opc-billing-form, #opc-shipping-form, #opc-shipping-method-form, #opc-payment-method-form, #opc-checkoutattribute-form").serialize();
       var postData = data;
       addAntiForgeryToken(postData);
@@ -1188,8 +1224,6 @@ var ConfirmOrder = {
         },
         error: Checkout.ajaxFailure
       });
-    } else {
-      return false;
     }
   }
 };
@@ -1305,11 +1339,11 @@ $(document).ready(function () {
 
           });
         }
-      } else {
-        $(Billing.selector.billingAddressSelector).html(data.html);
-      }
 
-      Billing.initializeCountrySelect();
+        Billing.initializeCountrySelect();
+      }
+      //an auto-save of a half-filled form fails validation - keep the form as typed and show
+      //no errors; the address is validated on Confirm (ConfirmOrder.save)
 
     })
       .catch((error) => {
@@ -1373,11 +1407,10 @@ $(document).ready(function () {
               }
             });
           }
+
+          Shipping.initializeCountrySelect();
         }
-        else {
-          $(Shipping.selector.shippingAddressSelector).html(data.html);
-        }
-        Shipping.initializeCountrySelect();
+        //failed auto-save of a half-filled form: no errors until Confirm - see the billing handler
 
       })
         .catch((error) => {
