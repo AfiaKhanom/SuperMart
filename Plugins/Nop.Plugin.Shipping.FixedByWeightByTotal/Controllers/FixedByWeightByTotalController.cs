@@ -11,6 +11,7 @@ using Nop.Services.Common;
 using Nop.Services.Configuration;
 using Nop.Services.Directory;
 using Nop.Services.Localization;
+using Nop.Services.Messages;
 using Nop.Services.Security;
 using Nop.Services.Shipping;
 using Nop.Services.Stores;
@@ -35,9 +36,11 @@ public class FixedByWeightByTotalController : BasePluginController
     protected readonly ICurrencyService _currencyService;
     protected readonly ILocalizationService _localizationService;
     protected readonly IMeasureService _measureService;
+    protected readonly INotificationService _notificationService;
     protected readonly IPermissionService _permissionService;
     protected readonly ISettingService _settingService;
     protected readonly IShippingByWeightByTotalService _shippingByWeightService;
+    protected readonly IShippingMethodStateService _shippingMethodStateService;
     protected readonly IShippingService _shippingService;
     protected readonly IStateProvinceService _stateProvinceService;
     protected readonly IStoreService _storeService;
@@ -55,9 +58,11 @@ public class FixedByWeightByTotalController : BasePluginController
         ICurrencyService currencyService,
         ILocalizationService localizationService,
         IMeasureService measureService,
+        INotificationService notificationService,
         IPermissionService permissionService,
         ISettingService settingService,
         IShippingByWeightByTotalService shippingByWeightService,
+        IShippingMethodStateService shippingMethodStateService,
         IShippingService shippingService,
         IStateProvinceService stateProvinceService,
         IStoreService storeService,
@@ -71,9 +76,11 @@ public class FixedByWeightByTotalController : BasePluginController
         _currencyService = currencyService;
         _localizationService = localizationService;
         _measureService = measureService;
+        _notificationService = notificationService;
         _permissionService = permissionService;
         _settingService = settingService;
         _shippingByWeightService = shippingByWeightService;
+        _shippingMethodStateService = shippingMethodStateService;
         _stateProvinceService = stateProvinceService;
         _shippingService = shippingService;
         _storeService = storeService;
@@ -474,6 +481,103 @@ public class FixedByWeightByTotalController : BasePluginController
             await _shippingByWeightService.DeleteShippingByWeightRecordAsync(sbw);
 
         return new NullJsonResult();
+    }
+
+    #endregion
+
+    #region State restrictions
+
+    public async Task<IActionResult> StateRestrictions(int id)
+    {
+        if (!await _permissionService.AuthorizeAsync(StandardPermissionProvider.ManageShippingSettings))
+            return AccessDeniedView();
+
+        var shippingMethod = await _shippingService.GetShippingMethodByIdAsync(id);
+        if (shippingMethod == null)
+            return RedirectToAction("Configure");
+
+        var model = new ShippingMethodStateRestrictionsModel
+        {
+            ShippingMethodId = shippingMethod.Id,
+            ShippingMethodName = shippingMethod.Name
+        };
+
+        // Get currently allowed states
+        var allowedStates = await _shippingMethodStateService.GetAllowedStateProvinceIdsAsync(shippingMethod.Id);
+        model.SelectedStateIds = allowedStates.ToList();
+
+        // Get all available states with their countries in one query
+        var allStates = await _stateProvinceService.GetStateProvincesAsync(showHidden: true);
+        var countries = await _countryService.GetAllCountriesAsync(showHidden: true);
+        var countryLookup = countries.ToDictionary(c => c.Id, c => c.Name);
+
+        foreach (var state in allStates.OrderBy(s => countryLookup.GetValueOrDefault(s.CountryId, "")).ThenBy(s => s.Name))
+        {
+            var countryName = countryLookup.GetValueOrDefault(state.CountryId, "Unknown");
+            model.AvailableStates.Add(new SelectListItem
+            {
+                Text = $"{countryName} - {state.Name}",
+                Value = state.Id.ToString(),
+                Selected = allowedStates.Contains(state.Id)
+            });
+        }
+
+        return View("~/Plugins/Shipping.FixedByWeightByTotal/Views/StateRestrictions.cshtml", model);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> StateRestrictions(ShippingMethodStateRestrictionsModel model)
+    {
+        if (!await _permissionService.AuthorizeAsync(StandardPermissionProvider.ManageShippingSettings))
+            return AccessDeniedView();
+
+        var shippingMethod = await _shippingService.GetShippingMethodByIdAsync(model.ShippingMethodId);
+        if (shippingMethod == null)
+            return RedirectToAction("Configure");
+
+        // Save state restrictions
+        var stateIds = model.SelectedStateIds ?? new List<int>();
+        await _shippingMethodStateService.SaveAllowedStatesAsync(model.ShippingMethodId, stateIds);
+
+        _notificationService.SuccessNotification(
+            await _localizationService.GetResourceAsync("Plugins.Shipping.FixedByWeightByTotal.StateRestrictions.SaveSuccess"));
+
+        return RedirectToAction("Configure");
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> GetStateRestrictionsInfo(int shippingMethodId)
+    {
+        if (!await _permissionService.AuthorizeAsync(StandardPermissionProvider.ManageShippingSettings))
+            return Json(new { success = false, error = "Access denied" });
+
+        var allowedStates = await _shippingMethodStateService.GetAllowedStateProvinceIdsAsync(shippingMethodId);
+        
+        if (!allowedStates.Any())
+        {
+            return Json(new { 
+                success = true, 
+                count = 0, 
+                message = await _localizationService.GetResourceAsync("Plugins.Shipping.FixedByWeightByTotal.StateRestrictions.NoStatesConfigured")
+            });
+        }
+
+        // Get all states and countries in batch queries
+        var allStates = await _stateProvinceService.GetStateProvincesAsync(showHidden: true);
+        var countries = await _countryService.GetAllCountriesAsync(showHidden: true);
+        var countryLookup = countries.ToDictionary(c => c.Id, c => c.Name);
+
+        // Build state names
+        var stateNames = allStates
+            .Where(s => allowedStates.Contains(s.Id))
+            .Select(s => $"{countryLookup.GetValueOrDefault(s.CountryId, "?")} - {s.Name}")
+            .ToList();
+
+        return Json(new { 
+            success = true, 
+            count = allowedStates.Count,
+            states = stateNames
+        });
     }
 
     #endregion

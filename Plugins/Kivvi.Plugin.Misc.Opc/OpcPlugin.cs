@@ -207,6 +207,7 @@ public class OpcPlugin : BasePlugin,  IAdminMenuPlugin, IMiscPlugin, IWidgetPlug
             ["Kivvi.Opc.Checkout.Attribute"] = "Checkout attributes",
             ["Kivvi.Opc.Buttons.BuyNow"] = "Buy Now",
             ["Kivvi.Opc.Address.Fields.FullName"] = "Full name",
+            ["Kivvi.Opc.Address.Fields.EmailOptional"] = "Email (optional)",
 
             ["Kivvi.Opc.Login.WelcomeBack"] = "Welcome Back!",
             ["Kivvi.Opc.Login.WelcomeBackSubtitle"] = "Sign in to your account to continue shopping.",

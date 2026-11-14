@@ -1,4 +1,4 @@
-@model AddressModel
+﻿@model AddressModel
 @using Nop.Core
 @inject IWorkContext workContext
 @inject OpcSettings opcSettings
@@ -6,16 +6,26 @@
 @*Voyage version of Views/Opc/_CreateOrUpdateBillingAddress.cshtml. Email, country and company
     stay in the form - core AddressValidator still checks them - but are only hidden when that
     cannot block the order:
-    - email: always hidden; when empty the server fills it (account email, or a placeholder
-      for a guest - OpcExtension.GetCheckoutAddressEmail)
+    - email: shown but optional - no required marker and no client required rule (the input is
+      written by hand so the tag helper emits no data-val-required). Left empty, the server fills
+      it (account email, or {phone digits}@local.invalid for a guest - OpcExtension.GetCheckoutAddressEmail).
+      A placeholder (*.invalid) is never shown back to the customer.
     - country: hidden once a country is selected (OPC setting "Default billing address country")
     - company: hidden unless admin marks it required
     Otherwise the field is shown as usual, so a validation error never lands on a hidden input.
     Keep in step with the generic partial.*@
 @{
     var customer = await workContext.GetCurrentCustomerAsync();
-    var email = !string.IsNullOrWhiteSpace(Model.Email) ? Model.Email : customer?.Email;
-    var hideEmail = true;
+    //real address email, else the account email; a generated placeholder shows as empty
+    var email = !OpcExtension.NeedsCheckoutAddressEmail(Model.Email) ? Model.Email
+        : !OpcExtension.NeedsCheckoutAddressEmail(customer?.Email) ? customer.Email
+        : string.Empty;
+
+    //falls back to English until the plugin update has added the resource
+    const string emailLabelKey = "Kivvi.Opc.Address.Fields.EmailOptional";
+    var emailLabel = T(emailLabelKey).Text;
+    if (string.IsNullOrEmpty(emailLabel) || emailLabel.Equals(emailLabelKey, StringComparison.OrdinalIgnoreCase))
+        emailLabel = "Email (optional)";
 
     var hideCountry = Model.CountryId > 0
         || Model.AvailableCountries.Any(country => country.Selected && country.Value != "0" && !string.IsNullOrEmpty(country.Value));
@@ -54,6 +64,12 @@
             <span asp-validation-for="PhoneNumber"></span>
         </div>
     }
+    <div class="inputs address-input">
+        <label for="@Html.IdFor(model => model.Email)">@emailLabel:</label>
+        <input type="email" id="@Html.IdFor(model => model.Email)" name="@Html.NameFor(model => model.Email)"
+               value="@email" autocomplete="email" placeholder="@emailLabel" />
+        <span asp-validation-for="Email"></span>
+    </div>
     @if (Model.CityEnabled)
     {
         <div class="inputs address-input">
@@ -89,12 +105,6 @@
             <span asp-validation-for="Address1"></span>
         </div>
     }
-    <div class="inputs address-input" hidden="@hideEmail">
-        <label asp-for="Email" asp-postfix=":"></label>
-        <input asp-for="Email" value="@email" placeholder="@T("Address.Fields.Email")" />
-        <nop-required />
-        <span asp-validation-for="Email"></span>
-    </div>
     @if (Model.CompanyEnabled)
     {
         <div class="inputs address-input" hidden="@hideCompany">

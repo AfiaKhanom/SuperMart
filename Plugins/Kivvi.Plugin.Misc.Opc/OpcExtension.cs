@@ -71,7 +71,7 @@ public static class OpcExtension
     /// The email a checkout address gets when the checkout form does not ask for one: the
     /// customer's account email, or for a guest a placeholder built from the phone number
     /// (customer GUID when there is no phone) on <see cref="OpcDefaults.GuestAddressEmailDomain"/>.
-    /// Core AddressValidator always requires an address email, and the field is hidden.
+    /// Core AddressValidator always requires an address email, but the checkout field is optional.
     /// </summary>
     public static string GetCheckoutAddressEmail(Customer customer, string phoneNumber)
     {

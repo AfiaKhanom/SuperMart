@@ -19,6 +19,7 @@ public class NopStartup : INopStartup
     public void ConfigureServices(IServiceCollection services, IConfiguration configuration)
     {
         services.AddScoped<IShippingByWeightByTotalService, ShippingByWeightByTotalService>();
+        services.AddScoped<IShippingMethodStateService, ShippingMethodStateService>();
     }
 
     /// <summary>

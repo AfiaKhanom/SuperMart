@@ -32,6 +32,13 @@
                     },
                     new ColumnProperty(nameof(FixedRateModel.ShippingMethodId))
                     {
+                        Title = T("Plugins.Shipping.FixedByWeightByTotal.StateRestrictions").Text,
+                        Width = "200",
+                        ClassName = NopColumnClassDefaults.Button,
+                        Render = new RenderCustom("renderStateRestrictionsButton")
+                    },
+                    new ColumnProperty(nameof(FixedRateModel.ShippingMethodId))
+                    {
                         Title = T("Admin.Common.Edit").Text,
                         Width = "200",
                         ClassName =  NopColumnClassDefaults.Button,
@@ -42,3 +49,9 @@
         </div>
     </div>
 </div>
+
+<script asp-location="Footer">
+    function renderStateRestrictionsButton(data, type, row, meta) {
+        return '<a href="@Url.Action("StateRestrictions", "FixedByWeightByTotal")/' + data + '" class="btn btn-default"><i class="fas fa-map-marker-alt"></i> @T("Plugins.Shipping.FixedByWeightByTotal.StateRestrictions").Text</a>';
+    }
+</script>

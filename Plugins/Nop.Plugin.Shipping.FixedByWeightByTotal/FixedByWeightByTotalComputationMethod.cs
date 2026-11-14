@@ -23,6 +23,7 @@ public class FixedByWeightByTotalComputationMethod : BasePlugin, IShippingRateCo
     protected readonly IShoppingCartService _shoppingCartService;
     protected readonly ISettingService _settingService;
     protected readonly IShippingByWeightByTotalService _shippingByWeightByTotalService;
+    protected readonly IShippingMethodStateService _shippingMethodStateService;
     protected readonly IShippingService _shippingService;
     protected readonly IStoreContext _storeContext;
     protected readonly IWebHelper _webHelper;
@@ -36,6 +37,7 @@ public class FixedByWeightByTotalComputationMethod : BasePlugin, IShippingRateCo
         IShoppingCartService shoppingCartService,
         ISettingService settingService,
         IShippingByWeightByTotalService shippingByWeightByTotalService,
+        IShippingMethodStateService shippingMethodStateService,
         IShippingService shippingService,
         IStoreContext storeContext,
         IWebHelper webHelper)
@@ -45,6 +47,7 @@ public class FixedByWeightByTotalComputationMethod : BasePlugin, IShippingRateCo
         _shoppingCartService = shoppingCartService;
         _settingService = settingService;
         _shippingByWeightByTotalService = shippingByWeightByTotalService;
+        _shippingMethodStateService = shippingMethodStateService;
         _shippingService = shippingService;
         _storeContext = storeContext;
         _webHelper = webHelper;
@@ -165,6 +168,13 @@ public class FixedByWeightByTotalComputationMethod : BasePlugin, IShippingRateCo
 
             foreach (var shippingMethod in await _shippingService.GetAllShippingMethodsAsync(countryId))
             {
+                // Check state/province restriction
+                var isAllowedForState = await _shippingMethodStateService.IsShippingMethodAllowedForStateAsync(
+                    shippingMethod.Id, stateProvinceId > 0 ? stateProvinceId : null);
+                
+                if (!isAllowedForState)
+                    continue;
+
                 int? transitDays = null;
                 var rate = decimal.Zero;
 
@@ -194,13 +204,27 @@ public class FixedByWeightByTotalComputationMethod : BasePlugin, IShippingRateCo
         {
             //shipping rate calculation by fixed rate
             var restrictByCountryId = getShippingOptionRequest.ShippingAddress?.CountryId;
-            response.ShippingOptions = await (await _shippingService.GetAllShippingMethodsAsync(restrictByCountryId)).SelectAwait(async shippingMethod => new ShippingOption
+            var stateProvinceId = getShippingOptionRequest.ShippingAddress?.StateProvinceId;
+            
+            var allShippingMethods = await _shippingService.GetAllShippingMethodsAsync(restrictByCountryId);
+            
+            foreach (var shippingMethod in allShippingMethods)
             {
-                Name = await _localizationService.GetLocalizedAsync(shippingMethod, x => x.Name),
-                Description = await _localizationService.GetLocalizedAsync(shippingMethod, x => x.Description),
-                Rate = await GetRateAsync(shippingMethod.Id),
-                TransitDays = await GetTransitDaysAsync(shippingMethod.Id)
-            }).ToListAsync();
+                // Check state/province restriction
+                var isAllowedForState = await _shippingMethodStateService.IsShippingMethodAllowedForStateAsync(
+                    shippingMethod.Id, stateProvinceId);
+                
+                if (!isAllowedForState)
+                    continue;
+
+                response.ShippingOptions.Add(new ShippingOption
+                {
+                    Name = await _localizationService.GetLocalizedAsync(shippingMethod, x => x.Name),
+                    Description = await _localizationService.GetLocalizedAsync(shippingMethod, x => x.Description),
+                    Rate = await GetRateAsync(shippingMethod.Id),
+                    TransitDays = await GetTransitDaysAsync(shippingMethod.Id)
+                });
+            }
         }
 
         return response;
@@ -306,7 +330,13 @@ public class FixedByWeightByTotalComputationMethod : BasePlugin, IShippingRateCo
             ["Plugins.Shipping.FixedByWeightByTotal.Fixed"] = "Fixed Rate",
             ["Plugins.Shipping.FixedByWeightByTotal.Formula"] = "Formula to calculate rates",
             ["Plugins.Shipping.FixedByWeightByTotal.Formula.Value"] = "[additional fixed cost] + ([order total weight] - [lower weight limit]) * [rate per weight unit] + [order subtotal] * [charge percentage]",
-            ["Plugins.Shipping.FixedByWeightByTotal.ShippingByWeight"] = "By Weight"
+            ["Plugins.Shipping.FixedByWeightByTotal.ShippingByWeight"] = "By Weight",
+            ["Plugins.Shipping.FixedByWeightByTotal.AllowedStates"] = "Allowed states/provinces",
+            ["Plugins.Shipping.FixedByWeightByTotal.AllowedStates.Hint"] = "Select which states/provinces this shipping method is available for. Leave empty to allow all states within the country restrictions.",
+            ["Plugins.Shipping.FixedByWeightByTotal.SelectAllowedStates"] = "Select allowed states/provinces",
+            ["Plugins.Shipping.FixedByWeightByTotal.StateRestrictions"] = "State/Province Restrictions",
+            ["Plugins.Shipping.FixedByWeightByTotal.StateRestrictions.SaveSuccess"] = "State restrictions have been saved successfully.",
+            ["Plugins.Shipping.FixedByWeightByTotal.StateRestrictions.NoStatesConfigured"] = "No state restrictions configured (available for all states)"
         });
 
         await base.InstallAsync();

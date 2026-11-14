@@ -34,4 +34,16 @@ public static class FixedByWeightByTotalDefaults
     /// Gets a key pattern to clear cache
     /// </summary>
     public static string ShippingByWeightByTotalCachePrefix => "Nop.shippingbyweightbytotal.";
+
+    /// <summary>
+    /// Gets a key for caching shipping method state restrictions
+    /// 0 - Shipping method identifier
+    /// </summary>
+    public static CacheKey ShippingMethodStatesCacheKey =>
+        new("FixedByWeightByTotal.ShippingMethodStates.{0}", ShippingMethodStatesCachePrefix);
+
+    /// <summary>
+    /// Gets a key pattern to clear shipping method states cache
+    /// </summary>
+    public static string ShippingMethodStatesCachePrefix => "FixedByWeightByTotal.ShippingMethodStates.";
 }

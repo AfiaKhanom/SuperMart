@@ -1,0 +1,51 @@
+@model Nop.Plugin.Shipping.FixedByWeightByTotal.Models.ShippingMethodStateRestrictionsModel
+
+@{
+    Layout = "_ConfigurePlugin";
+    ViewBag.Title = T("Plugins.Shipping.FixedByWeightByTotal.StateRestrictions").Text;
+}
+
+<form asp-controller="FixedByWeightByTotal" asp-action="StateRestrictions" method="post">
+    <input type="hidden" asp-for="ShippingMethodId" />
+    
+    <div class="content-header clearfix">
+        <h1 class="float-left">
+            @T("Plugins.Shipping.FixedByWeightByTotal.StateRestrictions") - @Model.ShippingMethodName
+        </h1>
+        <div class="float-right">
+            <button type="submit" name="save" class="btn btn-primary">
+                <i class="far fa-save"></i>
+                @T("Admin.Common.Save")
+            </button>
+            <a asp-action="Configure" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i>
+                @T("Admin.Common.Back")
+            </a>
+        </div>
+    </div>
+
+    <section class="content">
+        <div class="container-fluid">
+            <div class="card card-default">
+                <div class="card-header">
+                    @T("Plugins.Shipping.FixedByWeightByTotal.SelectAllowedStates")
+                </div>
+                <div class="card-body">
+                    <div class="form-group row">
+                        <div class="col-md-3">
+                            <nop-label asp-for="SelectedStateIds" />
+                        </div>
+                        <div class="col-md-9">
+                            <nop-select asp-for="SelectedStateIds" 
+                                        asp-items="Model.AvailableStates" 
+                                        asp-multiple="true" />
+                            <span class="form-text text-muted">
+                                @T("Plugins.Shipping.FixedByWeightByTotal.AllowedStates.Hint")
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</form>
