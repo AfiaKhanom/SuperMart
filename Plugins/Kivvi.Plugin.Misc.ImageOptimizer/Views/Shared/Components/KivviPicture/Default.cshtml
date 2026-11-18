@@ -1,0 +1,22 @@
+@model Kivvi.Plugin.Misc.ImageOptimizer.Models.PictureModel
+
+@*
+    The browser picks the format from the <source> type, so no server-side content negotiation and no
+    Vary header are involved. A browser without WebP support ignores the <source> entirely and never
+    requests the .webp file.
+*@
+@if (!string.IsNullOrEmpty(Model.WebpSrc))
+{
+    <picture>
+        <source srcset="@Model.WebpSrc" type="image/webp" />
+        <img class="@Model.CssClass" src="@Model.Src" alt="@Model.Alt" title="@Model.Title"
+             loading="@Model.Loading" decoding="async"
+             width="@Model.Width" height="@Model.Height" />
+    </picture>
+}
+else
+{
+    <img class="@Model.CssClass" src="@Model.Src" alt="@Model.Alt" title="@Model.Title"
+         loading="@Model.Loading" decoding="async"
+         width="@Model.Width" height="@Model.Height" />
+}

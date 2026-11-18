@@ -1,0 +1,11 @@
+{
+  "Group": "Kivvi",
+  "FriendlyName": "Kivvi Image Optimizer",
+  "SystemName": "Kivvi.Plugin.Misc.ImageOptimizer",
+  "Version": "4.70.1.0",
+  "SupportedVersions": [ "4.70" ],
+  "Author": "Kivvi Team",
+  "DisplayOrder": 3,
+  "FileName": "Kivvi.Plugin.Misc.ImageOptimizer.dll",
+  "Description": "Serves WebP copies of product thumbnails to browsers that support them, from their own URL, leaving the original images untouched."
+}

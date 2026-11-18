@@ -1,0 +1,159 @@
+﻿@model ConfigurationModel
+
+@{
+    Layout = "_AdminLayout";
+    ViewBag.PageTitle = "Kivvi Image Optimizer";
+}
+
+<form asp-controller="ImageOptimizer" asp-action="Configure" method="post">
+    <div class="content-header clearfix">
+        <h1 class="float-left">Kivvi Image Optimizer</h1>
+    </div>
+
+    <section class="content">
+        <div class="container-fluid">
+            <div class="form-horizontal">
+                <div class="cards-group">
+                    <div class="card card-default">
+                        <div class="card-body">
+                            <p>
+                                WebP copies are served from their own url and chosen by the browser, so a
+                                browser without WebP support never receives one. Original images are never
+                                modified &mdash; switching this off reverts every image on the next request.
+                            </p>
+                            <p>
+                                @string.Format(T(ImageOptimizerDefaults.LocaleResourcePrefix + ".CacheStatistics").Text,
+                                         Model.CachedFileCount, Model.CachedBytes / 1024)
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="card card-default">
+                        <div class="card-body">
+                            <div class="form-group row">
+                                <div class="col-md-3">
+                                    <nop-label asp-for="Enabled" />
+                                </div>
+                                <div class="col-md-9">
+                                    <nop-editor asp-for="Enabled" />
+                                    <span asp-validation-for="Enabled"></span>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <div class="col-md-3">
+                                    <nop-label asp-for="Quality" />
+                                </div>
+                                <div class="col-md-9">
+                                    <nop-editor asp-for="Quality" />
+                                    <span asp-validation-for="Quality"></span>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <div class="col-md-3">
+                                    <nop-label asp-for="ExcludedPictureIds" />
+                                </div>
+                                <div class="col-md-9">
+                                    <nop-editor asp-for="ExcludedPictureIds" />
+                                    <span asp-validation-for="ExcludedPictureIds"></span>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <div class="col-md-3">
+                                    <nop-label asp-for="ExcludedFilePatterns" />
+                                </div>
+                                <div class="col-md-9">
+                                    <nop-editor asp-for="ExcludedFilePatterns" />
+                                    <span asp-validation-for="ExcludedFilePatterns"></span>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <div class="col-md-3">
+                                    <nop-label asp-for="SkipIfLarger" />
+                                </div>
+                                <div class="col-md-9">
+                                    <nop-editor asp-for="SkipIfLarger" />
+                                    <span asp-validation-for="SkipIfLarger"></span>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <div class="col-md-3">
+                                    <nop-label asp-for="PreGenerateBatchSize" />
+                                </div>
+                                <div class="col-md-9">
+                                    <nop-editor asp-for="PreGenerateBatchSize" />
+                                    <span asp-validation-for="PreGenerateBatchSize"></span>
+                                </div>
+                            </div>
+
+                            <div class="form-group row">
+                                <div class="col-md-9 offset-md-3">
+                                    <button type="submit" name="save" class="btn btn-primary">
+                                        @T("Admin.Common.Save")
+                                    </button>
+                                    <button type="submit" name="pre-generate" class="btn btn-secondary">
+                                        @T(ImageOptimizerDefaults.LocaleResourcePrefix + ".PreGenerate")
+                                    </button>
+                                    <button type="submit" name="clear-cache" class="btn btn-secondary">
+                                        @T(ImageOptimizerDefaults.LocaleResourcePrefix + ".ClearCache")
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @*
+                        Everything above only ever adds files beside the originals. Everything below
+                        replaces the stored picture and changes its row in the database, so it is kept
+                        visually apart and behind its own confirmation.
+                    *@
+                    <div class="card card-default">
+                        <div class="card-header">
+                            @T(ImageOptimizerDefaults.LocaleResourcePrefix + ".ConvertSources")
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-warning">
+                                @T(ImageOptimizerDefaults.LocaleResourcePrefix + ".ConvertSources.Warning")
+                            </div>
+
+                            <p>
+                                @string.Format(T(ImageOptimizerDefaults.LocaleResourcePrefix + ".PictureStatistics").Text,
+                                         Model.TotalPictures, Model.AlreadyWebpPictures, Model.ConvertiblePictures)
+                            </p>
+
+                            <div class="form-group row">
+                                <div class="col-md-3">
+                                    <nop-label asp-for="ConvertOnUpload" />
+                                </div>
+                                <div class="col-md-9">
+                                    <nop-editor asp-for="ConvertOnUpload" />
+                                    <span asp-validation-for="ConvertOnUpload"></span>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <div class="col-md-3">
+                                    <nop-label asp-for="KeepOriginals" />
+                                </div>
+                                <div class="col-md-9">
+                                    <nop-editor asp-for="KeepOriginals" />
+                                    <span asp-validation-for="KeepOriginals"></span>
+                                </div>
+                            </div>
+
+                            <div class="form-group row">
+                                <div class="col-md-9 offset-md-3">
+                                    <button type="submit" name="convert-sources" class="btn btn-warning"
+                                            onclick="return confirm('@T(ImageOptimizerDefaults.LocaleResourcePrefix + ".ConvertSources.Warning")');">
+                                        @T(ImageOptimizerDefaults.LocaleResourcePrefix + ".ConvertSources")
+                                    </button>
+                                    <button type="submit" name="restore-sources" class="btn btn-secondary">
+                                        @T(ImageOptimizerDefaults.LocaleResourcePrefix + ".RestoreSources")
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</form>

@@ -7,6 +7,163 @@
 */
 
 
+/* ---------------------------------------------------------------- header (desktop) */
+
+/* Voyage puts logo | menu | search + cart in one row. Here the search moves above the menu, into
+   the middle of the header, and is wider:
+       row 1: logo | search | cart
+       row 2: menu (full width)
+   Desktop only - same breakpoint as Voyage's desktop sheet (1260.css); below it Voyage shows the
+   search as a slide-in panel and that is left alone. No markup change: .search-cart-wrapper is
+   flattened with display: contents so the search box and the cart are separate grid cells */
+@media all and (min-width: 1261px) {
+    .header .header-lower {
+        display: grid;
+        grid-template-columns: 1fr minmax(0, 640px) 1fr;
+        grid-template-areas:
+            "logo search cart"
+            "menu menu   menu";
+        align-items: center;
+        column-gap: 30px;
+        row-gap: 20px;
+    }
+
+    .header .header-lower .header-logo.desktop {
+        grid-area: logo;
+    }
+
+    .header .header-lower .search-cart-wrapper {
+        display: contents;
+    }
+
+    .header .header-lower .store-search-box {
+        grid-area: search;
+        margin: 0;
+    }
+
+    /* the search is the header's centrepiece: a full bordered box on a light fill instead of
+       Voyage's thin underline, larger text, and a dark border while the field has focus */
+    .header .header-lower .store-search-box form {
+        box-sizing: border-box;
+        width: 100%;
+        border: 1px solid #ddd;
+        background-color: #f7f7f7;
+        transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .header .header-lower .store-search-box form:hover {
+        border-color: #bbb;
+    }
+
+    .header .header-lower .store-search-box form:focus-within {
+        border-color: #000;
+        background-color: #fff;
+        box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .header .header-lower .store-search-box .search-box-text {
+        width: calc(100% - 50px);
+        height: 48px;
+        padding: 0 0 0 16px;
+        font-size: 14px;
+        outline: none;
+    }
+
+    .header .header-lower .store-search-box .search-box-button {
+        width: 50px;
+        height: 48px;
+    }
+
+    /* Voyage tucks the suggestions list behind the form, padded 45px from the top for its 40px
+       field; the field is 48px + borders now */
+    .header .header-lower .store-search-box .ui-autocomplete {
+        padding-top: 55px;
+    }
+
+    .header .header-lower .flyout-cart-wrapper {
+        grid-area: cart;
+        justify-self: end;
+    }
+
+    .header .header-lower .header-menu {
+        grid-area: menu;
+        padding: 0;
+    }
+}
+
+
+/* ---------------------------------------------------------------- login page */
+
+/* no "New Customer" box under the sign-in form - only the returning-customer form shows. The
+   checkout-as-guest box (.checkout-as-guest-or-register-block) and the registration-disabled
+   notice are left alone */
+.login-page .new-wrapper.register-block {
+    display: none;
+}
+
+/* no "Returning Customer" heading - the page title already says what the form is for */
+.html-login-page .login-page .returning-wrapper .title {
+    display: none;
+}
+
+/* the form is alone now: center it. Voyage's desktop sheet (1260.css) lays the blocks out in a
+   row with margin 0, which leaves the form on one side. The heading used to fill the top padding
+   (Voyage pads 0 at the top), so the padding is given back here */
+.html-login-page .login-page .customer-blocks {
+    justify-content: center;
+}
+
+.html-login-page .login-page .returning-wrapper {
+    margin-left: auto;
+    margin-right: auto;
+    padding-top: 35px;
+}
+
+/* ---------------------------------------------------------------- login & register: Facebook button */
+
+/* submit button left, Facebook button right, one row, equal size. voyage.storefront.js moves the
+   Facebook link (rendered by the Facebook plugin below the form) next to the login button on the
+   login page and the register button on the register page, and adds .login-with-facebook; without
+   it the plugin's own small button stays where it was */
+/* same width as Voyage's .inputs rows (600px, centred), so the buttons line up with the fields
+   above them - on the register page the row would otherwise span the whole page */
+.page .buttons.login-with-facebook {
+    display: flex;
+    gap: 10px;
+    width: 600px;
+    max-width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* border-box: the submit button's own side padding would otherwise be added on top of its half,
+   making it wider than the Facebook button */
+.page .buttons.login-with-facebook > .button-1,
+.page .buttons.login-with-facebook > .facebook-btn {
+    box-sizing: border-box;
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+    height: 50px;
+    margin: 0;
+    padding: 0 10px;
+}
+
+/* the plugin's button is a 150x23 "Continue with Facebook" image; it is centred on a field of
+   the image's own blue so the button can grow to the submit button's size */
+.page .buttons.login-with-facebook > .facebook-btn {
+    display: block;
+    background-color: #4065b3;
+    background-position: center;
+    background-repeat: no-repeat;
+    transition: opacity 0.2s ease;
+}
+
+.page .buttons.login-with-facebook > .facebook-btn:hover {
+    opacity: 0.85;
+}
+
+
 /* ---------------------------------------------------------------- registration page */
 
 /* Voyage spaces this long form for a marketing page: 45px title padding and 140px under the page

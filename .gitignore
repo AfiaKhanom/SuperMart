@@ -362,3 +362,6 @@ MigrationBackup/
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
 /Presentation/Nop.Web/wwwroot/images/thumbs
+
+# Plugin build output (regenerated on build)
+/Presentation/Nop.Web/Plugins/

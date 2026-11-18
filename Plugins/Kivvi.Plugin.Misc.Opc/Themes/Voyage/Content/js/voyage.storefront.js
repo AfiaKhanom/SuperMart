@@ -10,6 +10,35 @@
         return;
     }
 
+    // Login and register pages: the Facebook button sits next to the form's submit button, in the
+    // same row (submit left, Facebook right).
+    //
+    // The Facebook plugin renders its link in .external-authentication, below the form, and its
+    // view belongs to that plugin, so the link is moved here instead. It is a plain link (not a
+    // submit), so moving it into the form changes nothing about how the form posts; the link keeps
+    // its href with the return URL. Sizing is in voyage.storefront.css (.login-with-facebook).
+    var FACEBOOK_PAGES = [
+        { page: '.login-page', submit: '.returning-wrapper .login-button' },
+        { page: '.registration-page', submit: '.register-next-step-button' }
+    ];
+
+    $(function () {
+        $.each(FACEBOOK_PAGES, function (_, target) {
+            var $page = $(target.page);
+            var $submit = $page.find(target.submit).first();
+            var $facebookBlock = $page.find('.external-authentication .facebook-login-block');
+            var $facebookButton = $facebookBlock.find('.facebook-btn');
+
+            if ($submit.length === 0 || $facebookButton.length === 0) {
+                return;
+            }
+
+            $facebookButton.attr('title', 'Continue with Facebook').insertAfter($submit);
+            $submit.closest('.buttons').addClass('login-with-facebook');
+            $facebookBlock.remove();
+        });
+    });
+
     // Product page gallery: hovering a thumbnail shows it as the main picture.
     //
     // Works with either gallery the product page can render - hovering performs the click the
