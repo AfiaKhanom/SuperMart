@@ -70,6 +70,23 @@ public class OpcSettings : ISettings
 
     public List<string> UpdateShippingMethodsOnChangeShippingAddressFields { get; set; }
 
+    /// <summary>
+    /// Comma-separated state / province names (or abbreviations) that count as the inside zone.
+    /// When the checkout address is in one of them the inside-zone shipping method is preselected,
+    /// otherwise the outside-zone one. Empty switches the rule off.
+    /// </summary>
+    public string InsideZoneStateProvinceNames { get; set; } = OpcDefaults.InsideZoneStateProvinceNames;
+
+    /// <summary>
+    /// Name of the shipping method preselected for an address inside the zone; empty keeps the default selection
+    /// </summary>
+    public string InsideZoneShippingMethodName { get; set; } = OpcDefaults.InsideZoneShippingMethodName;
+
+    /// <summary>
+    /// Name of the shipping method preselected for an address outside the zone; empty keeps the default selection
+    /// </summary>
+    public string OutsideZoneShippingMethodName { get; set; } = OpcDefaults.OutsideZoneShippingMethodName;
+
     #endregion
 
     #region Payment methods

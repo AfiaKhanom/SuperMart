@@ -89,7 +89,78 @@
         grid-area: menu;
         padding: 0;
     }
+
+    /* top-level mega menu items bold. 600, not 700: Voyage only loads Poppins 400 and 600, so
+       700 would be browser-synthesised faux bold */
+    .header-menu > ul > li > a,
+    .header-menu > ul > li > span {
+        font-weight: 600;
+    }
 }
+
+
+/* ---------------------------------------------------------------- product box: add to cart */
+
+/* Voyage renders the product box "Add to cart" as an underlined text link squeezed between the
+   price and the wishlist/compare icons. Here it looks like the product page button instead
+   (black fill, white text, red on hover) and the box stacks, one item per row:
+       row 1: price                 (start side)
+       row 2: [   Add to cart   ]   (black, full width of the box)
+       row 3: [     Buy now     ]   (outline, full width - Kivvi OPC widget)
+   No markup change: Voyage's .buttons wrapper is flattened with display: contents so the button
+   becomes a row of .add-info's own flex layout. The wishlist/compare group (.wrapper) is left
+   alone: in the grid Voyage overlays it on the product picture. 45px high to pair with the Buy
+   Now button. Voyage still hides the button below 1261px (mobile.css).
+   Selectors carry .details for weight: this file's position relative to Voyage's styles.css in
+   the head is not guaranteed, so equal-weight rules could lose */
+.item-box .details .add-info {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+}
+
+.item-box .details .add-info > .prices {
+    order: 0;
+    flex: 0 0 100%;
+    text-align: start;
+}
+
+.item-box .details .add-info > .buttons:not(.opc-buy-now) {
+    display: contents;
+}
+
+/* SevenSpikes AjaxCart swaps the button for its own .ajax-cart-button-wrapper div around it: that
+   div is then the flex row and the button fills it */
+.item-box .details .add-info .ajax-cart-button-wrapper {
+    order: 1;
+    flex: 0 0 100%;
+    width: 100%;
+}
+
+.item-box .details .add-info .product-box-add-to-cart-button {
+    order: 1;
+    flex: 0 0 100%;
+    top: 0;
+    box-sizing: border-box;
+    width: 100%;
+    height: 45px;
+    margin: 10px 0 0;
+    background-color: #000;
+    padding: 0 15px;
+    font-size: 14px;
+    text-decoration: none;
+    color: #fff;
+}
+
+.item-box .details .add-info .product-box-add-to-cart-button:hover {
+    background-color: #e43d51;
+    color: #fff;
+}
+
+.item-box .details .add-info > .opc-buy-now {
+    order: 2;
+    flex: 0 0 100%;
+}
+
 
 
 /* ---------------------------------------------------------------- login page */
@@ -200,4 +271,274 @@
 
 .registration-page .buttons {
     margin-top: 10px;
+}
+
+
+/* ---------------------------------------------------------------- home page (desktop) */
+
+/* full-width home page: Voyage fixes .master-wrapper-content at 1200px on desktop (1260.css).
+   Home page only; 30px side gap kept so content does not touch the screen edges. */
+@media all and (min-width: 1261px) {
+    .html-home-page .master-wrapper-content {
+        width: auto;
+        max-width: none;
+        padding: 0 30px;
+    }
+}
+
+/* ---------------------------------------------------------------- footer (all widths)
+
+   Markup: Themes/Voyage/Views/Shared/Components/Footer/Default.cshtml in this plugin, which replaces
+   Voyage's footer (and its newsletter band) on every page. Own sm-footer-* classes, so none of
+   Voyage's .footer-block / accordion rules apply.
+       desktop: logo | Shop | Customer Care | Follow Us, one row
+       below 769px: logo on top, the three blocks in a row underneath (wrapping on narrow phones) */
+.sm-footer {
+    margin-top: 40px;
+    background-color: #161616;
+    padding: 28px 30px 18px;
+    color: #bdbdbd;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.sm-footer-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 24px 60px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.sm-footer-brand {
+    flex: 0 0 auto;
+    margin-inline-end: 60px;
+}
+
+.sm-footer-logo img {
+    display: block;
+    width: 160px;
+    height: auto;
+}
+
+.sm-footer-block {
+    min-width: 110px;
+}
+
+.sm-footer-title {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+}
+
+.sm-footer-list li {
+    margin: 0;
+}
+
+.sm-footer-list a,
+.sm-footer-lower a {
+    color: #bdbdbd;
+    transition: color 0.2s ease;
+}
+
+.sm-footer-list a:hover,
+.sm-footer-list a:focus,
+.sm-footer-lower a:hover,
+.sm-footer-lower a:focus {
+    color: #fff;
+}
+
+.sm-footer-social {
+    display: flex;
+    gap: 14px;
+    margin-top: 4px;
+}
+
+.sm-footer-social a {
+    display: block;
+    color: #fff;
+    transition: opacity 0.2s ease;
+}
+
+.sm-footer-social a:hover,
+.sm-footer-social a:focus {
+    opacity: 0.7;
+}
+
+.sm-footer-social svg {
+    display: block;
+}
+
+.sm-footer-lower {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 20px;
+    max-width: 1200px;
+    margin: 22px auto 0;
+    border-top: 1px solid #2c2c2c;
+    padding-top: 14px;
+    font-size: 11px;
+    color: #8a8a8a;
+}
+
+@media all and (max-width: 768px) {
+    .sm-footer {
+        padding: 26px 20px 16px;
+    }
+
+    .sm-footer-main {
+        gap: 20px 24px;
+    }
+
+    .sm-footer-brand {
+        flex-basis: 100%;
+        margin-inline-end: 0;
+    }
+
+    .sm-footer-block {
+        flex: 1 1 90px;
+        min-width: 0;
+    }
+}
+
+/* ---------------------------------------------------------------- contact us page (all widths)
+
+   The ContactUs topic (admin-edited HTML, inline styles) sits above the form in an 860px column;
+   the form joins it as a white card in the same column, same colours as the topic:
+       desktop: name | email on one row, subject / enquiry / captcha full width, button below
+       below 769px: one field per row, full-width button
+   Voyage centres everything at 600px; .contact-page scoping keeps the other forms as they are */
+.contact-page .topic-block {
+    max-width: 860px;
+    margin: 0 auto 16px;
+}
+
+.contact-page form,
+.contact-page .result {
+    box-sizing: border-box;
+    max-width: 860px;
+    margin: 0 auto;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    background-color: #fff;
+    padding: 24px;
+}
+
+.contact-page .result {
+    text-align: center;
+    font-size: 15px;
+    color: #166534;
+}
+
+.contact-page .fieldset {
+    margin: 0;
+}
+
+.contact-page .form-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px 20px;
+}
+
+.contact-page .form-fields .inputs {
+    width: auto;
+    margin: 0;
+    text-align: start;
+}
+
+.contact-page .form-fields .inputs:has(textarea),
+.contact-page .form-fields .inputs:has(.subject),
+.contact-page .form-fields > :not(.inputs) {
+    grid-column: 1 / -1;
+}
+
+.contact-page .inputs label {
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #222;
+}
+
+.contact-page .inputs input[type="text"],
+.contact-page .inputs input[type="email"],
+.contact-page .inputs textarea {
+    box-sizing: border-box;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background-color: #fafafa;
+    font-size: 14px;
+    transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.contact-page .inputs input[type="text"],
+.contact-page .inputs input[type="email"] {
+    height: 48px;
+    padding: 0 14px;
+}
+
+.contact-page .inputs textarea {
+    min-height: 160px;
+    padding: 12px 14px;
+    resize: vertical;
+}
+
+.contact-page .inputs input:focus,
+.contact-page .inputs textarea:focus {
+    border-color: #ff5a1f;
+    background-color: #fff;
+    box-shadow: 0 0 0 3px rgba(255, 90, 31, 0.15);
+    outline: none;
+}
+
+/* Voyage pins the asterisk inside the field's corner; here it goes to the end of the label row,
+   so it does not sit on the rounded corner */
+.contact-page .inputs .required {
+    top: 10px;
+    inset-inline-end: 2px;
+    margin: 0;
+}
+
+.contact-page .buttons {
+    margin-top: 20px;
+    text-align: start;
+}
+
+.contact-page .button-1.contact-us-button {
+    min-width: 200px;
+    height: 48px;
+    border-radius: 8px;
+    background-color: #ff5a1f;
+    padding: 0 28px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.contact-page .button-1.contact-us-button:hover,
+.contact-page .button-1.contact-us-button:focus {
+    background-color: #e04a12;
+}
+
+@media all and (max-width: 768px) {
+    .contact-page form,
+    .contact-page .result {
+        padding: 18px;
+    }
+
+    .contact-page .form-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .contact-page .button-1.contact-us-button {
+        width: 100%;
+    }
+}
+
+/* no polls block on the home page (all widths). Rendered by HomepagePollsViewComponent in
+   Voyage's Home/Index.cshtml; polls themselves stay available elsewhere */
+.html-home-page .home-page-polls {
+    display: none;
 }

@@ -440,6 +440,32 @@ var ShippingMethod = {
       })
     });
   },
+  //set by the checkout view; quotes the methods for a state alone, so the zone method
+  //(Inside / Outside of Dhaka) follows the state dropdown before the address form is complete
+  loadShippingMethodByStateProvinceUrl: false,
+  loadShippingMethodByStateProvince: function (stateProvinceId) {
+    return new Promise((resolve, reject) => {
+      if (!this.loadShippingMethodByStateProvinceUrl || !stateProvinceId || stateProvinceId === '0') {
+        resolve(null);
+        return;
+      }
+      $.ajax({
+        cache: false,
+        url: this.loadShippingMethodByStateProvinceUrl,
+        data: { stateProvinceId: stateProvinceId },
+        type: 'get',
+        success: function (response) {
+          if (!response.error && response.update_section != undefined) {
+            $('#checkout-' + response.update_section.name + '-load').html(response.update_section.html);
+          }
+          resolve(response);
+        },
+        error: function (error) {
+          reject(error);
+        }
+      })
+    });
+  },
   loadShippingMethodByAddress: function (addressId) {
 
     return new Promise((resolve, reject) => {
@@ -1351,6 +1377,21 @@ $(document).ready(function () {
       });
 
   }, 500));
+
+  //state of the address being shipped to changed: reload the shipping methods for that state
+  //right away, so the zone method is preselected even while the address cannot be saved yet
+  //(a half-filled form fails validation and the handlers above never reach the server)
+  $(document).on('change', '#BillingNewAddress_StateProvinceId, #ShippingNewAddress_StateProvinceId', function () {
+    var shipToSame = $(Billing.selector.shipToSameAddressSelector).is(":checked");
+    var isBilling = this.id === 'BillingNewAddress_StateProvinceId';
+    if (isBilling !== shipToSame || $("#PickupInStore").is(":checked"))
+      return;
+
+    ShippingMethod.loadShippingMethodByStateProvince($(this).val()).then((data) => {
+      if (data && !data.error)
+        ConfirmOrder.loadOrderTotal();
+    }).catch(() => { });
+  });
 
   /* shipping address start */
   var shippingFieldsSettings = Checkout.settings.SaveShippingAddressOnChangeFields;

@@ -1,0 +1,6 @@
+/* Hide the attribute title (text prompt, required marker, description) on the product details page.
+   Markup comes from core Views/Product/_ProductAttributes.cshtml: <dt id="product_attribute_label_{id}">.
+   Validation messages still show on add to cart. */
+.product-details-page .attributes dt[id^="product_attribute_label_"] {
+    display: none !important;
+}

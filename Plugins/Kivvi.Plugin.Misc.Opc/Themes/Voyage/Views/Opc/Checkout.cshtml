@@ -189,6 +189,7 @@
         Billing.init('@Url.RouteUrl("OpcUpdateBillingAddress")', '@Url.RouteUrl("OpcSetBillingAddress")', '@Url.RouteUrl("OpcEditBillingAddress")', billingSeletors);
         Shipping.init('@Url.RouteUrl("OpcUpdateShippingAddress")', '@Url.RouteUrl("OpcSetShippingAddress")', '@Url.RouteUrl("OpcEditShippingAddress")', shippingSelectors);
         ShippingMethod.init('@Url.RouteUrl("OpcLoadShippingMethod")', '@Url.RouteUrl("OpcLoadShippingMethodByAddress")', '@Url.RouteUrl("OpcUpdateShippingMethod")', '@Url.RouteUrl("OpcSetPickUpInStore")', shippingMethodSelectors);
+        ShippingMethod.loadShippingMethodByStateProvinceUrl = '@Url.RouteUrl("OpcLoadShippingMethodByStateProvince")';
         PaymentMethod.init('@Url.RouteUrl("OpcLoadPaymentMethod")', '@Url.RouteUrl("OpcLoadPaymentMethodsByAddress")', '@Url.RouteUrl("OpcUseRewardPoints")', '@Url.RouteUrl("OpcUpdatePayment")', '@Url.RouteUrl("OpcLoadPaymentInfo")', paymentMethodSelectors)
         ConfirmOrder.init('@Url.RouteUrl("OpcLoadOrderTotals")', '@Url.RouteUrl("OpcOrderReview")', '@Url.RouteUrl("OpcConfirmOrder")', confirmOrderSelectors);
         DiscountCoupon.init('@Url.RouteUrl("OpcApplyDiscount")', '@Url.RouteUrl("OpcRemoveDiscount")');

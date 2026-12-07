@@ -340,10 +340,6 @@ public class OpcModelFactory : IOpcModelFactory
                 await _customerService.UpdateCustomerAsync(customer);
             }
 
-            //rates are quoted for the address chosen just above, so this runs after the
-            //preselect rather than before it
-            model.ShippingMethodModel = await _checkoutModelFactory.PrepareShippingMethodModelAsync(cart, await _customerService.GetCustomerShippingAddressAsync(customer));
-
             //Check if PreselectShipToSameAddress
             if (!_orderSettings.DisableBillingAddressCheckoutStep && model.BillingAddressModel.ShipToSameAddressAllowed)
             {
@@ -361,6 +357,29 @@ public class OpcModelFactory : IOpcModelFactory
                     model.BillingAddressModel.ShipToSameAddress = false;
                 }
             }
+
+            //rates are quoted for the address chosen above - after the preselect and after
+            //ship-to-same has pointed the shipping address at the billing one
+            var shippingAddressForRates = await _customerService.GetCustomerShippingAddressAsync(customer);
+
+            //no saved address yet (new form): the zone rule goes by the state the form opens with
+            var newAddressStateProvinceId = model.BillingAddressModel.ShipToSameAddress
+                ? model.BillingAddressModel.BillingNewAddress?.StateProvinceId
+                : model.ShippingAddressModel.ShippingNewAddress?.StateProvinceId;
+            var zoneStateProvinceId = shippingAddressForRates?.StateProvinceId
+                ?? ((newAddressStateProvinceId ?? 0) > 0 ? newAddressStateProvinceId : _opcSettings.DefaultStateProvinceId);
+
+            //rate providers refuse a missing address ("Shipping options could not be loaded"), so
+            //a new form is quoted for its state alone - the same way LoadShippingMethodByStateProvince
+            //quotes a state change - and opens with its zone method (Inside Dhaka) already selected
+            if (shippingAddressForRates == null && (zoneStateProvinceId ?? 0) > 0)
+            {
+                var zoneStateProvince = await _stateProvinceService.GetStateProvinceByIdAsync(zoneStateProvinceId.Value);
+                if (zoneStateProvince != null)
+                    shippingAddressForRates = new Address { StateProvinceId = zoneStateProvince.Id, CountryId = zoneStateProvince.CountryId };
+            }
+
+            model.ShippingMethodModel = await PrepareShippingMethodModelAsync(cart, shippingAddressForRates, zoneStateProvinceId);
 
             await SetDefaultShippingOptionsAsync(model.ShippingMethodModel);
 
@@ -421,9 +440,52 @@ public class OpcModelFactory : IOpcModelFactory
         return model;
     }
 
-    public async Task<CheckoutShippingMethodModel> PrepareShippingMethodModelAsync(IList<ShoppingCartItem> cart, Address shippingAddress)
+    public Task<CheckoutShippingMethodModel> PrepareShippingMethodModelAsync(IList<ShoppingCartItem> cart, Address shippingAddress)
+    {
+        return PrepareShippingMethodModelAsync(cart, shippingAddress, shippingAddress?.StateProvinceId);
+    }
+
+    /// <summary>
+    /// Preselects the shipping method of the address's zone (OpcSettings.InsideZone* /
+    /// OutsideZoneShippingMethodName): an address in Dhaka gets "Inside Dhaka", any other state
+    /// "Outside of Dhaka". Overrides the selection core made from the last saved option, because
+    /// a state change must move the selection with it. Does nothing when the state is unknown,
+    /// the rule is switched off, or the method of the zone is not offered.
+    /// </summary>
+    private async Task ApplyShippingZoneRuleAsync(CheckoutShippingMethodModel model, int? stateProvinceId)
+    {
+        if (!model.ShippingMethods.Any() || (stateProvinceId ?? 0) == 0 || string.IsNullOrWhiteSpace(_opcSettings.InsideZoneStateProvinceNames))
+            return;
+
+        var stateProvince = await _stateProvinceService.GetStateProvinceByIdAsync(stateProvinceId.Value);
+        if (stateProvince == null)
+            return;
+
+        var insideZoneStates = _opcSettings.InsideZoneStateProvinceNames
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var isInsideZone = insideZoneStates.Any(name =>
+            name.Equals(stateProvince.Name, StringComparison.InvariantCultureIgnoreCase) ||
+            name.Equals(stateProvince.Abbreviation, StringComparison.InvariantCultureIgnoreCase));
+
+        var methodName = isInsideZone ? _opcSettings.InsideZoneShippingMethodName : _opcSettings.OutsideZoneShippingMethodName;
+        if (string.IsNullOrWhiteSpace(methodName))
+            return;
+
+        var zoneMethod = model.ShippingMethods.FirstOrDefault(method =>
+            method.Name?.Trim().Equals(methodName.Trim(), StringComparison.InvariantCultureIgnoreCase) == true);
+        if (zoneMethod == null)
+            return;
+
+        foreach (var method in model.ShippingMethods)
+            method.Selected = method == zoneMethod;
+    }
+
+    /// <param name="stateProvinceId">State the zone rule decides by; differs from the address's own
+    /// state only when the address is not saved yet (a new checkout form)</param>
+    private async Task<CheckoutShippingMethodModel> PrepareShippingMethodModelAsync(IList<ShoppingCartItem> cart, Address shippingAddress, int? stateProvinceId)
     {
         var checkoutShippingMethodModel = await _checkoutModelFactory.PrepareShippingMethodModelAsync(cart, shippingAddress);
+        await ApplyShippingZoneRuleAsync(checkoutShippingMethodModel, stateProvinceId);
         CheckoutShippingMethodModel.ShippingMethodModel shippingMethodModel = checkoutShippingMethodModel.ShippingMethods.FirstOrDefault((CheckoutShippingMethodModel.ShippingMethodModel option) => option.Selected);
         if (shippingMethodModel != null)
         {

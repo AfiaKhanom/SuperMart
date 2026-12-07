@@ -157,7 +157,11 @@
     },
     {
       "SystemName": "Kivvi.Plugin.Misc.Opc",
-      "Version": "4.70.1.19"
+      "Version": "4.70.1.21"
+    },
+    {
+      "SystemName": "SuperMart.Plugin.Misc.VendorFixes",
+      "Version": "4.70.1.0"
     }
   ],
   "PluginNamesToUninstall": [],

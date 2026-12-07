@@ -1,0 +1,11 @@
+{
+  "Group": "SuperMart",
+  "FriendlyName": "SuperMart Vendor Fixes",
+  "SystemName": "SuperMart.Plugin.Misc.VendorFixes",
+  "Version": "4.70.1.0",
+  "SupportedVersions": [ "4.70" ],
+  "Author": "SuperMart",
+  "DisplayOrder": 100,
+  "FileName": "SuperMart.Plugin.Misc.VendorFixes.dll",
+  "Description": "Non-invasive workarounds for bugs in vendor (SevenSpikes) plugins. Fixes Smart Product Collections category list saving."
+}

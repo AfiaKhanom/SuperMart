@@ -259,6 +259,19 @@ public class OpcPlugin : BasePlugin,  IAdminMenuPlugin, IMiscPlugin, IWidgetPlug
             //grouped product details page - title of the associated-products tab that the
             //Pacific theme injects as the first QuickTabs tab
             ["Kivvi.Products.AssociatedProductsTab"] = "Available Options",
+
+            //Voyage footer (Themes/Voyage/Views/Shared/Components/Footer/Default.cshtml)
+            ["Kivvi.Opc.Footer.Shop"] = "Shop",
+            ["Kivvi.Opc.Footer.Shop.Skincare"] = "Skincare",
+            ["Kivvi.Opc.Footer.Shop.Sunscreen"] = "Sunscreen",
+            ["Kivvi.Opc.Footer.Shop.HairCare"] = "Hair Care",
+            ["Kivvi.Opc.Footer.Shop.Brands"] = "Brands",
+            ["Kivvi.Opc.Footer.CustomerCare"] = "Customer Care",
+            ["Kivvi.Opc.Footer.CustomerCare.HelpFaqs"] = "Help & FAQs",
+            ["Kivvi.Opc.Footer.CustomerCare.Shipping"] = "Shipping & Delivery",
+            ["Kivvi.Opc.Footer.CustomerCare.Returns"] = "Returns & Refunds",
+            ["Kivvi.Opc.Footer.CustomerCare.ContactUs"] = "Contact Us",
+            ["Kivvi.Opc.Footer.FollowUs"] = "Follow Us",
         };
 
         return list.ToList();
@@ -308,6 +321,15 @@ public class OpcPlugin : BasePlugin,  IAdminMenuPlugin, IMiscPlugin, IWidgetPlug
             opcSettings.DefaultStateProvinceId = OpcDefaults.InitialDefaultStateProvinceId;
             await _settingService.SaveSettingAsync(opcSettings, settings => settings.DefaultStateProvinceId);
         }
+
+        //shipping zone rule (Dhaka = "Inside Dhaka"): written once so it is listed, and editable,
+        //under All settings; an existing value - an admin's, empty included - is kept
+        if (!await _settingService.SettingExistsAsync(opcSettings, settings => settings.InsideZoneStateProvinceNames))
+            await _settingService.SaveSettingAsync(opcSettings, settings => settings.InsideZoneStateProvinceNames);
+        if (!await _settingService.SettingExistsAsync(opcSettings, settings => settings.InsideZoneShippingMethodName))
+            await _settingService.SaveSettingAsync(opcSettings, settings => settings.InsideZoneShippingMethodName);
+        if (!await _settingService.SettingExistsAsync(opcSettings, settings => settings.OutsideZoneShippingMethodName))
+            await _settingService.SaveSettingAsync(opcSettings, settings => settings.OutsideZoneShippingMethodName);
 
         //City and street address are no longer forced on here - the registration card reads
         //CustomerSettings through the model flags, so the admin toggles decide what renders.

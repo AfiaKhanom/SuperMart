@@ -34,6 +34,17 @@ public class OpcDefaults
     public static int InitialDefaultStateProvinceId => 70;
 
     /// <summary>
+    /// SuperMart's shipping zones: an address in Dhaka gets "Inside Dhaka" preselected, any other
+    /// state gets "Outside of Dhaka". Defaults of the OpcSettings zone properties - editable per
+    /// store in admin (All settings, opcsettings.insidezone* / opcsettings.outsidezone*).
+    /// </summary>
+    public static string InsideZoneStateProvinceNames => "Dhaka";
+
+    public static string InsideZoneShippingMethodName => "Inside Dhaka";
+
+    public static string OutsideZoneShippingMethodName => "Outside of Dhaka";
+
+    /// <summary>
     /// System name of the store theme (Themes/Voyage/theme.json) the plugin's Voyage storefront
     /// stylesheet is meant for
     /// </summary>

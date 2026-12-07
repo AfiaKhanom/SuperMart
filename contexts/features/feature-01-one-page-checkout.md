@@ -25,13 +25,34 @@ site-wide loading indicator, and several storefront tweaks carried over from the
 | DI registration (Order 11) | `PluginStartup` | [Infrastructure/PluginStartup.cs](../../Plugins/Kivvi.Plugin.Misc.Opc/Infrastructure/PluginStartup.cs) |
 | Product model factory override (Order 3000, after Nop.Web's 2002) | `ProductModelFactoryStartup` → `KivviProductModelFactory` | [Infrastructure/ProductModelFactoryStartup.cs](../../Plugins/Kivvi.Plugin.Misc.Opc/Infrastructure/ProductModelFactoryStartup.cs), [Factories/KivviProductModelFactory.cs](../../Plugins/Kivvi.Plugin.Misc.Opc/Factories/KivviProductModelFactory.cs) |
 | View lookup | `ViewLocationExpander` | [Infrastructure/ViewLocationExpander.cs](../../Plugins/Kivvi.Plugin.Misc.Opc/Infrastructure/ViewLocationExpander.cs) |
+| Voyage footer override (added with `PostConfigure`, after core's theme expander) | `FooterViewLocationExpander` | [Infrastructure/FooterViewLocationExpander.cs](../../Plugins/Kivvi.Plugin.Misc.Opc/Infrastructure/FooterViewLocationExpander.cs) |
 | Routes (Priority 1) | `RouteProvider` | [Infrastructure/RouteProvider.cs](../../Plugins/Kivvi.Plugin.Misc.Opc/Infrastructure/RouteProvider.cs) |
 | Site loader on every public page | `SiteLoaderEventConsumer : IConsumer<PageRenderingEvent>` | [Infrastructure/SiteLoaderEventConsumer.cs](../../Plugins/Kivvi.Plugin.Misc.Opc/Infrastructure/SiteLoaderEventConsumer.cs) |
 | Theme CSS fixes on every public page | `PublicStylesEventConsumer : IConsumer<PageRenderingEvent>` | [Infrastructure/PublicStylesEventConsumer.cs](../../Plugins/Kivvi.Plugin.Misc.Opc/Infrastructure/PublicStylesEventConsumer.cs) |
 | Form model fix-ups | 3 × `IConsumer<ModelReceivedEvent<BaseNopModel>>` | [Services/](../../Plugins/Kivvi.Plugin.Misc.Opc/Services/) |
 
-View lookup order (public): plugin `Themes/{theme}/Views/{1|Shared}` → plugin `Views/{1|Shared}` →
-core. Admin: plugin `Areas/Admin/Views/{1|Shared}` → core.
+View lookup order (public): the store theme's own `/Themes/{theme}/Views/...` → plugin
+`Themes/{theme}/Views/{1|Shared}` → plugin `Views/{1|Shared}` → core. Core's `ThemeableViewLocationExpander`
+is registered after the plugin's (startup order 1000 vs 11), and it puts its folders first. So a plugin
+theme view is used only when the theme does **not** ship a view with the same name. The plugin's Voyage
+`FlyoutShoppingCart` override is shadowed by Voyage's own for this reason. The footer is the exception:
+`FooterViewLocationExpander` runs last and puts the plugin folder first, for `Components/Footer/Default`
+on Voyage only. Admin: plugin `Areas/Admin/Views/{1|Shared}` → core.
+
+**Voyage footer** (`Themes/Voyage/Views/Shared/Components/Footer/Default.cshtml`, styles in
+`voyage.storefront.css`, white-text logo at `Themes/Voyage/Content/img/footer-logo.png`). Layout: logo |
+Shop | Customer Care | Follow Us on a dark band, with a copyright line underneath. Voyage's newsletter band is
+gone on every page.
+- **Shop** links to fixed category slugs: `skin-type` ("Skincare"), `sunscreen-sun-protection`,
+  `hair-care`, plus the manufacturer list ("Brands").
+- **Customer Care** links are topics found by system name:
+  - `HelpFaqs` (link hidden until the topic exists)
+  - `ShippingInfo`
+  - `ReturnsRefunds`, falling back to `ShippingInfo`
+  - Contact Us
+- **Social:** Instagram and Facebook come from the store information settings. TikTok comes from the setting
+  key `supermart.footer.tiktoklink`. A link that is empty is not shown.
+- **Labels:** `Kivvi.Opc.Footer.*` resources, added by `UpdateAsync` (plugin version 4.70.1.20).
 
 ### Voyage theme views (store theme on SuperMart)
 
@@ -166,6 +187,9 @@ Admin page: `Admin/Opc/Configure`, menu "Opc → Configuration", 5 tabs.
 | Shipping address | `DefaultShippingAddressCountryId` | `0` |
 | Shipping address | `SaveShippingAddressOnChangeFields` | all address fields |
 | Shipping method | `UpdateShippingMethodsOnChangeShippingAddressFields` | all address fields |
+| Shipping method | `InsideZoneStateProvinceNames` (no admin UI; All settings) | `Dhaka` (`OpcDefaults`) |
+| Shipping method | `InsideZoneShippingMethodName` (no admin UI; All settings) | `Inside Dhaka` |
+| Shipping method | `OutsideZoneShippingMethodName` (no admin UI; All settings) | `Outside of Dhaka` |
 | Payment method | `UpdatePaymentMethodsOnChangeBillingAddressFields` | all address fields |
 | Payment method | `UpdatePaymentMethodsOnChangeShippingAddressFields` | all address fields |
 
@@ -235,6 +259,10 @@ Core settings the plugin reads or **writes**:
 31. **Voyage checkout hides** "Ship to same address" (always ticked), Company (unless required) and Country (once one is preselected; set "Default billing/shipping address country" in OPC admin).
 32. **Default state / province** (`OpcSettings.DefaultStateProvinceId`, admin Billing address tab, listing the states of the default billing country): a new checkout address with no state starts on it, provided the state is in the address's state list (Voyage address partials). Plugin update 4.70.1.18 seeds it with `OpcDefaults.InitialDefaultStateProvinceId` (70, a SuperMart DB id), but only while it's unset and the state exists.
 33. **State / province autocomplete** (Voyage): [Themes/Voyage/Content/js/opc.voyage.js](../../Plugins/Kivvi.Plugin.Misc.Opc/Themes/Voyage/Content/js/opc.voyage.js) turns `#BillingNewAddress_StateProvinceId` / `#ShippingNewAddress_StateProvinceId` into a Select2 with a search box. It uses the Pacific fuzzy matcher (exact > prefix > word prefix > substring > letters in order > Levenshtein ≤1 for terms up to 4 chars, ≤2 for longer), with the best match first. It re-attaches after every ajax call and fires no `change` on attach. It's styled in `opc.voyage.css`.
+34. **Shipping zone preselect** (plugin 4.70.1.21): when the address being shipped to has a state in `InsideZoneStateProvinceNames` (comma-separated, matched case-insensitively by name or abbreviation), the shipping method named `InsideZoneShippingMethodName` is selected. Any other state selects `OutsideZoneShippingMethodName`. The rule is applied in `OpcModelFactory.ApplyShippingZoneRuleAsync`, which every shipping-method load goes through: the initial `Checkout` render, `LoadShippingMethod`, `LoadShippingMethodByAddress` and `LoadShippingMethodByStateProvince`. It overrides core's "last saved option" selection, and the result is saved as `SelectedShippingOptionAttribute`, so totals use it. The customer can still pick the other method by hand, until the next reload. The rule is skipped when the state is unknown, `InsideZoneStateProvinceNames` is empty, or the zone's method isn't offered. The names must match the live shipping method names exactly (trimmed, any case).
+    - **Initial render:** methods are quoted after ship-to-same has been applied. When no address is saved yet (a new form), they are quoted for a state-only address: the form's state, otherwise `DefaultStateProvinceId`. Before this, a guest saw "Shipping options could not be loaded" until the address was saved.
+    - **State dropdown change:** `public.opc.js` calls `opc/loadshippingmethodbystateprovince` right away (`ShippingMethod.loadShippingMethodByStateProvinceUrl`, set in the Voyage `Checkout.cshtml`), then reloads the order total. It handles `#BillingNewAddress_StateProvinceId` when ship-to-same is ticked, and `#ShippingNewAddress_StateProvinceId` otherwise; it does nothing with pickup in store. This is needed because a half-filled form fails the auto-save, so the address-based reload never reaches the server.
+    - The settings are seeded on plugin update only while they don't exist, so they appear under All settings. An admin value is kept, an empty one included, and an empty value switches the rule off.
 
 ### Catalog
 30. `KivviProductModelFactory` fills product tags for a grouped product's associated products. The core factory skips them.

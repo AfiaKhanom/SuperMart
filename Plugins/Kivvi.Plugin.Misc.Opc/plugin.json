@@ -2,7 +2,7 @@
   "Group": "Kivvi",
   "FriendlyName": "Kivvi One Page Checkout",
   "SystemName": "Kivvi.Plugin.Misc.Opc",
-  "Version": "4.70.1.19",
+  "Version": "4.70.1.21",
   "SupportedVersions": [ "4.70" ],
   "Author": "Nop-Station Team",
   "DisplayOrder": 2,

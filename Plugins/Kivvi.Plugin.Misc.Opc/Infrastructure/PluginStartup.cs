@@ -25,6 +25,11 @@ public class PluginStartup : INopStartup
         {
             options.ViewLocationExpanders.Add(new ViewLocationExpander());
         });
+        //after core's theme expander, see FooterViewLocationExpander
+        services.PostConfigure<RazorViewEngineOptions>(options =>
+        {
+            options.ViewLocationExpanders.Add(new FooterViewLocationExpander());
+        });
         services.AddScoped<IOpcModelFactory, OpcModelFactory>();
 
         // Register override for the public ShoppingCartController (ensure correct namespace is used)
