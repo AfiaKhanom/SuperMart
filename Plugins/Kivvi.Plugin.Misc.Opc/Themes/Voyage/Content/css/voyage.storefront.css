@@ -99,6 +99,60 @@
 }
 
 
+/* ---------------------------------------------------------------- header (mobile and tablet) */
+
+/* Voyage's mobile bar is menu | personal | logo | search | cart in one flex row. Its buttons are
+   10% wide and can shrink, and the logo cell keeps the logo's natural width (flex items default to
+   min-width: auto). With the wide eSuperMart logo the logo cell takes the row: menu and personal
+   squeeze into each other, search and cart are pushed off the right edge, and the cart count drops
+   below the bar. Here the buttons keep a fixed size, the logo cell may shrink, and the logo is
+   capped in height so the bar stays at Voyage's 60px */
+@media all and (max-width: 1260px) {
+    .responsive-nav-wrapper {
+        align-items: stretch;
+    }
+
+    .responsive-nav-wrapper .button {
+        flex: 0 0 40px;
+        width: 40px;
+        max-width: none;
+        min-height: 60px;
+    }
+
+    .responsive-nav-wrapper .header-logo.mobile {
+        flex: 1 1 0;
+        width: 0;
+        min-width: 0;
+        overflow: hidden;
+        padding: 10px 6px;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .responsive-nav-wrapper .header-logo.mobile a {
+        display: block;
+        min-width: 0;
+        max-width: 100%;
+        margin: 0 auto;
+    }
+
+    .responsive-nav-wrapper .header-logo.mobile img {
+        display: block;
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 34px;
+        object-fit: contain;
+    }
+
+    .responsive-nav-wrapper .cart-button .cart-qty {
+        right: 4px;
+        bottom: auto;
+        top: 14px;
+    }
+}
+
+
 /* ---------------------------------------------------------------- product box: add to cart */
 
 /* Voyage renders the product box "Add to cart" as an underlined text link squeezed between the

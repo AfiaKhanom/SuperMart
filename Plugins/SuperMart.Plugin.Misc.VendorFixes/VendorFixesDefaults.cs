@@ -56,4 +56,26 @@ public static class VendorFixesDefaults
     /// </summary>
     public static string ProductDetailsHideAttributeTitleCssPath =>
         "~/Plugins/SuperMart.Plugin.Misc.VendorFixes/Content/Styles/product-details-hide-attribute-title.css";
+
+    /// <summary>
+    /// Stylesheet for Overview and Specifications under the SKU on the product details page
+    /// </summary>
+    public static string ProductDetailsUnderSkuCssPath =>
+        "~/Plugins/SuperMart.Plugin.Misc.VendorFixes/Content/Styles/product-details-under-sku.css";
+
+    /// <summary>
+    /// Name of the partial view that shows the SKU, manufacturer part number, GTIN and vendor
+    /// </summary>
+    public static string SkuPartialViewName => "_SKU_Man_GTIN_Ven";
+
+    /// <summary>
+    /// The plugin's version of the SKU partial view
+    /// </summary>
+    public static string SkuPartialViewPath =>
+        "/Plugins/SuperMart.Plugin.Misc.VendorFixes/Views/Product/_SKU_Man_GTIN_Ven.cshtml";
+
+    /// <summary>
+    /// Core's SKU partial view, rendered by the plugin's version
+    /// </summary>
+    public static string CoreSkuPartialViewPath => "~/Views/Product/_SKU_Man_GTIN_Ven.cshtml";
 }

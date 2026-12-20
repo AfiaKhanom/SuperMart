@@ -5,9 +5,9 @@
     <AssemblyName>SuperMart.Plugin.Misc.VendorFixes</AssemblyName>
     <OutputPath>..\..\Presentation\Nop.Web\Plugins\SuperMart.Plugin.Misc.VendorFixes</OutputPath>
     <OutDir>$(OutputPath)</OutDir>
-    <Version>4.70.1.0</Version>
-    <AssemblyVersion>4.70.1.0</AssemblyVersion>
-    <FileVersion>4.70.1.0</FileVersion>
+    <Version>4.70.2.0</Version>
+    <AssemblyVersion>4.70.2.0</AssemblyVersion>
+    <FileVersion>4.70.2.0</FileVersion>
     <Authors>SuperMart</Authors>
     <Company>SuperMart</Company>
     <Product>SuperMart Vendor Fixes</Product>
@@ -34,6 +34,12 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <Content Update="plugin.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <None Update="Views\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <Content Update="Views\**\*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <None Update="Content\**\*">

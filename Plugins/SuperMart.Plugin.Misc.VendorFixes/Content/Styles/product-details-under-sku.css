@@ -1,0 +1,54 @@
+/* Overview and Specifications under the SKU on the product details page.
+   Markup: Views/Product/_SKU_Man_GTIN_Ven.cshtml */
+.product-info-sections {
+    margin: 0 0 25px;
+    border-bottom: 1px solid #eee;
+    text-align: start;
+}
+.product-info-section {
+    border-top: 1px solid #eee;
+}
+.product-info-section > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #000;
+    cursor: pointer;
+    list-style: none;
+}
+.product-info-section > summary::-webkit-details-marker {
+    display: none;
+}
+.product-info-section > summary::after {
+    content: "+";
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1;
+}
+.product-info-section[open] > summary::after {
+    content: "\2212";
+}
+.product-info-section > .full-description,
+.product-info-section > .product-specs-box {
+    margin: 0;
+    padding: 0 0 15px;
+}
+/* Nop Quick Tabs hides both everywhere outside its own tabs while its description and
+   specifications tabs are on, so this has to be more specific than its rules */
+.product-details-page .product-info-section > .full-description,
+.product-details-page .product-info-section > .product-specs-box {
+    display: block;
+}
+/* the section heading already says it */
+.product-info-section .product-specs-box .title {
+    display: none;
+}
+
+/* The theme prints both again below the product once their quick tabs are switched off */
+.product-details-page:has(.product-info-sections) .product-collateral > .full-description,
+.product-details-page:has(.product-info-sections) .product-collateral > .product-specs-box {
+    display: none;
+}

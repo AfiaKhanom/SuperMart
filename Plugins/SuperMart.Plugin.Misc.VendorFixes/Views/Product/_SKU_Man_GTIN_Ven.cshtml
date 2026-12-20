@@ -1,0 +1,37 @@
+@model ProductDetailsModel
+
+@{
+    //this partial is also used by Quick View and by the variants of a grouped product, which stay unchanged
+    var routeValues = ViewContext.RouteData.Values;
+    var isMainProduct = string.IsNullOrEmpty(routeValues["area"]?.ToString())
+        && string.Equals(routeValues["controller"]?.ToString(), VendorFixesDefaults.ProductDetailsController, StringComparison.OrdinalIgnoreCase)
+        && string.Equals(routeValues["action"]?.ToString(), VendorFixesDefaults.ProductDetailsAction, StringComparison.OrdinalIgnoreCase)
+        && string.Equals(routeValues[NopRoutingDefaults.RouteValue.ProductId]?.ToString(), Model.Id.ToString(), StringComparison.Ordinal);
+
+    var showOverview = isMainProduct && !string.IsNullOrWhiteSpace(Model.FullDescription);
+    var showSpecifications = isMainProduct && Model.ProductSpecificationModel.Groups.Any(group => group.Attributes.Any());
+}
+
+@await Html.PartialAsync(VendorFixesDefaults.CoreSkuPartialViewPath, Model)
+
+@if (showOverview || showSpecifications)
+{
+    <div class="product-info-sections">
+        @if (showOverview)
+        {
+            <details class="product-info-section" open>
+                <summary>@T("Plugins.Misc.VendorFixes.ProductDetails.Overview")</summary>
+                <div class="full-description">
+                    @Html.Raw(Model.FullDescription)
+                </div>
+            </details>
+        }
+        @if (showSpecifications)
+        {
+            <details class="product-info-section">
+                <summary>@T("Plugins.Misc.VendorFixes.ProductDetails.Specifications")</summary>
+                @await Html.PartialAsync("_ProductSpecifications", Model.ProductSpecificationModel)
+            </details>
+        }
+    </div>
+}

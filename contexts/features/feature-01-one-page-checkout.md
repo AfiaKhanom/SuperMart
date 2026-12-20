@@ -39,6 +39,12 @@ theme view is used only when the theme does **not** ship a view with the same na
 `FooterViewLocationExpander` runs last and puts the plugin folder first, for `Components/Footer/Default`
 on Voyage only. Admin: plugin `Areas/Admin/Views/{1|Shared}` → core.
 
+**Voyage mobile header bar** (≤ 1260px, `voyage.storefront.css`): menu | personal | logo | search | cart.
+The four buttons are fixed at 40px, and the logo cell takes the rest. The logo is capped at 34px high, so the
+bar stays 60px. The cart count sits at the top-right of the cart icon. Without this, the wide eSuperMart logo
+kept its natural width: the menu and personal icons overlapped, search and cart were pushed off screen, and
+the cart count dropped below the bar.
+
 **Voyage footer** (`Themes/Voyage/Views/Shared/Components/Footer/Default.cshtml`, styles in
 `voyage.storefront.css`, white-text logo at `Themes/Voyage/Content/img/footer-logo.png`). Layout: logo |
 Shop | Customer Care | Follow Us on a dark band, with a copyright line underneath. Voyage's newsletter band is

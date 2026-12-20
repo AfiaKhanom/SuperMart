@@ -161,7 +161,7 @@
     },
     {
       "SystemName": "SuperMart.Plugin.Misc.VendorFixes",
-      "Version": "4.70.1.0"
+      "Version": "4.70.2.0"
     }
   ],
   "PluginNamesToUninstall": [],

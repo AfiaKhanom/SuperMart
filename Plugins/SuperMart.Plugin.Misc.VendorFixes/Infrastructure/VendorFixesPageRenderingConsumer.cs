@@ -78,7 +78,10 @@ public class VendorFixesPageRenderingConsumer : IConsumer<PageRenderingEvent>
                 string.Empty, true);
 
         if (IsProductDetailsPage(httpContext))
+        {
             html.AppendCssFileParts(VendorFixesDefaults.ProductDetailsHideAttributeTitleCssPath, string.Empty, true);
+            html.AppendCssFileParts(VendorFixesDefaults.ProductDetailsUnderSkuCssPath, string.Empty, true);
+        }
 
         return Task.CompletedTask;
     }
